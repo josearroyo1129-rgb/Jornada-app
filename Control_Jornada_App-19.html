@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Control de Jornada – Grupo Operaciones 2026</title>
+
+<!-- PWA Meta Tags -->
+<meta name="application-name" content="Jornada">
+<meta name="apple-mobile-web-app-title" content="Jornada">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1A3A5C">
+<meta name="msapplication-navbutton-color" content="#1A3A5C">
+<meta name="msapplication-TileColor" content="#1A3A5C">
+<meta name="msapplication-TileImage" content="icons/icon-144x144.png">
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="shortcut icon" type="image/png" href="icons/icon-192x192.png">
+
+<!-- Iconos Apple (pantalla de inicio iOS) -->
+<link rel="apple-touch-icon" href="icons/icon-152x152.png">
+<link rel="apple-touch-icon" sizes="144x144" href="icons/icon-144x144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192x192.png">
+<link rel="apple-touch-icon" sizes="384x384" href="icons/icon-384x384.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512x512.png">
+<link rel="apple-touch-icon-precomposed" href="icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512x512.png">
+
+<!-- Splash screens iOS -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root {
+    --azul: #1A3A5C;
+    --azul-med: #2E6DA4;
+    --azul-clar: #D6E4F0;
+    --verde: #1E7E34;
+    --verde-clar: #D4EDDA;
+    --naranja: #E67E22;
+    --naranja-clar: #FDEBD0;
+    --rojo: #C0392B;
+    --morado: #6A3493;
+    --morado-clar: #EDE0F8;
+    --gris-clar: #F4F6F9;
+    --blanco: #FFFFFF;
+    --amarillo: #FFF9C4;
+    --texto: #1A1A2E;
+    --texto-sec: #555;
+    --borde: #DDE3EA;
+    --sombra: 0 2px 12px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #EEF2F7; color: var(--texto); min-height: 100vh; padding-bottom: 90px; }
+
+  .header { background: var(--azul); color: white; padding: 16px 16px 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.22); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.2; }
+  .header-sub { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .period-badge { background: var(--naranja); color: white; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; margin-left: 10px; }
+
+  .nav-tabs { display: flex; background: var(--blanco); border-bottom: 2px solid var(--borde); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .nav-tab { flex: 1; min-width: 75px; padding: 11px 6px; border: none; background: transparent; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--texto-sec); border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; transition: color 0.2s, border-color 0.2s; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .nav-tab .tab-icon { font-size: 19px; }
+  .nav-tab.active { color: var(--azul-med); border-bottom-color: var(--azul-med); }
+
+  .section { display: none; padding: 14px; }
+  .section.active { display: block; }
+
+  .card { background: var(--blanco); border-radius: 14px; box-shadow: var(--sombra); padding: 16px; margin-bottom: 12px; border: 1px solid var(--borde); }
+  .card-title { font-size: 13px; font-weight: 700; color: var(--azul); margin-bottom: 13px; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--borde); }
+  .card-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--azul-med); flex-shrink: 0; }
+
+  .form-row { margin-bottom: 13px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--texto-sec); margin-bottom: 6px; }
+  .form-input, .form-select { width: 100%; padding: 13px 14px; border: 1.5px solid var(--borde); border-radius: 10px; font-size: 15px; background: var(--blanco); color: var(--texto); -webkit-appearance: none; transition: border-color 0.2s, box-shadow 0.2s; }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--azul-med); box-shadow: 0 0 0 3px rgba(46,109,164,0.15); }
+  .form-input[type="time"] { font-size: 21px; font-weight: 700; color: var(--azul); text-align: center; letter-spacing: 2px; }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* TOGGLE DÍA FESTIVO */
+  .toggle-group { display: flex; gap: 8px; }
+  .toggle-btn { flex: 1; padding: 13px 8px; border: 2px solid var(--borde); border-radius: 10px; background: var(--gris-clar); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; color: var(--texto-sec); text-align: center; }
+  .toggle-btn.active-lab { border-color: var(--azul-med); background: var(--azul-clar); color: var(--azul); }
+  .toggle-btn.active-fest { border-color: #9C27B0; background: #F3E5F5; color: #6A1B9A; }
+  .toggle-btn.active-nave { border-color: #00897B; background: #E0F2F1; color: #00695C; }
+  .toggle-btn.active-descanso { border-color: #607D8B; background: #ECEFF1; color: #37474F; }
+  .toggle-btn.active-si { border-color: var(--verde); background: var(--verde-clar); color: var(--verde); }
+  .toggle-btn.active-no { border-color: var(--rojo); background: #fde8e8; color: var(--rojo); }
+
+  .lugar-group { display: flex; gap: 10px; }
+  .lugar-btn { flex: 1; padding: 14px 10px; border: 2px solid var(--borde); border-radius: 10px; background: var(--gris-clar); font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; color: var(--texto-sec); text-align: center; }
+  .lugar-btn.active-madrid { border-color: var(--azul-med); background: var(--azul-clar); color: var(--azul); }
+  .lugar-btn.active-fuera { border-color: var(--naranja); background: var(--naranja-clar); color: var(--naranja); }
+
+  .resumen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .resumen-item { background: var(--gris-clar); border-radius: 10px; padding: 12px; text-align: center; border: 1px solid var(--borde); }
+  .resumen-item .ri-valor { font-size: 20px; font-weight: 800; color: var(--azul); display: block; margin-bottom: 3px; }
+  .resumen-item .ri-label { font-size: 10px; color: var(--texto-sec); font-weight: 600; line-height: 1.3; }
+  .resumen-item.destaca { background: var(--azul-clar); border-color: var(--azul-med); }
+  .resumen-item.verde { background: var(--verde-clar); border-color: var(--verde); }
+  .resumen-item.verde .ri-valor { color: var(--verde); }
+  .resumen-item.naranja { background: var(--naranja-clar); border-color: var(--naranja); }
+  .resumen-item.naranja .ri-valor { color: var(--naranja); }
+  .resumen-item.morado { background: var(--morado-clar); border-color: var(--morado); }
+  .resumen-item.morado .ri-valor { color: var(--morado); }
+
+  .btn-guardar { width: 100%; padding: 17px; background: linear-gradient(135deg, var(--azul-med), var(--azul)); color: white; border: none; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 14px rgba(46,109,164,0.4); transition: transform 0.1s, box-shadow 0.1s; letter-spacing: 0.3px; }
+  .btn-guardar:active { transform: scale(0.98); }
+  .btn-sec { width: 100%; padding: 13px; background: var(--gris-clar); color: var(--azul); border: 1.5px solid var(--borde); border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: background 0.2s; }
+  .btn-sec:active { background: var(--azul-clar); }
+  .btn-rojo { background: #fde8e8; color: var(--rojo); border-color: #f5b3b3; }
+
+  .historial-item { background: var(--blanco); border-radius: 12px; border: 1px solid var(--borde); padding: 13px 15px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+  .hi-fecha { font-size: 14px; font-weight: 700; color: var(--azul); }
+  .hi-detalle { font-size: 12px; color: var(--texto-sec); margin-top: 3px; }
+  .hi-total { font-size: 18px; font-weight: 800; color: var(--verde); }
+  .hi-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 12px; margin-top: 4px; display: inline-block; margin-right: 4px; }
+  .hi-badge.madrid { background: var(--azul-clar); color: var(--azul); }
+  .hi-badge.fuera { background: var(--naranja-clar); color: var(--naranja); }
+  .hi-badge.festivo { background: #F3E5F5; color: #6A1B9A; }
+  .hi-badge.laborable { background: var(--verde-clar); color: var(--verde); }
+  .hi-badge.noche { background: var(--morado-clar); color: var(--morado); }
+  .hi-left { flex: 1; }
+  .hi-right { text-align: right; flex-shrink: 0; margin-left: 12px; }
+
+  .total-card { background: var(--azul); color: white; border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+  .total-label { font-size: 13px; opacity: 0.8; margin-bottom: 4px; }
+  .total-valor { font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+  .total-sub { font-size: 12px; opacity: 0.75; margin-top: 4px; }
+
+  .concepto-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--borde); }
+  .concepto-row:last-child { border-bottom: none; }
+  .concepto-nombre { font-size: 13px; color: var(--texto); }
+  .concepto-valor { font-size: 14px; font-weight: 700; color: var(--azul); }
+  .concepto-row.extra .concepto-valor { color: var(--naranja); }
+  .concepto-row.noc .concepto-valor { color: var(--morado); }
+  .concepto-row.dieta .concepto-valor { color: var(--verde); }
+  .concepto-row.bono-d .concepto-valor { color: #9C27B0; }
+  .concepto-row.total-row { background: var(--azul-clar); border-radius: 8px; padding: 12px; margin-top: 6px; border: none; }
+  .concepto-row.total-row .concepto-nombre { font-weight: 700; color: var(--azul); }
+  .concepto-row.total-row .concepto-valor { font-size: 17px; color: var(--azul); }
+
+  .alerta { padding: 11px 13px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-bottom: 11px; display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+  .alerta.info { background: var(--azul-clar); color: var(--azul); border: 1px solid var(--azul-med); }
+  .alerta.ok { background: var(--verde-clar); color: var(--verde); border: 1px solid var(--verde); }
+  .alerta.warn { background: var(--naranja-clar); color: var(--naranja); border: 1px solid var(--naranja); }
+  .alerta.morada { background: var(--morado-clar); color: var(--morado); border: 1px solid var(--morado); }
+
+  .periodo-info { display: flex; justify-content: space-between; background: var(--azul-clar); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--azul-med); }
+  .pi-label { font-size: 11px; color: var(--azul); font-weight: 600; }
+  .pi-valor { font-size: 13px; color: var(--azul); font-weight: 800; }
+
+  .sep { height: 1px; background: var(--borde); margin: 11px 0; }
+
+  .config-row { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--borde); }
+  .config-row:last-child { border-bottom: none; }
+  .config-label { font-size: 13px; color: var(--texto); font-weight: 600; }
+  .config-sub { font-size: 11px; color: var(--texto-sec); margin-top: 2px; }
+  .config-input { width: 100px; padding: 8px 10px; border: 1.5px solid var(--borde); border-radius: 8px; font-size: 14px; text-align: right; font-weight: 700; color: var(--azul-med); }
+
+  /* TABLA BONO DIARIO */
+  .bono-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  .bono-table th { background: var(--azul); color: white; padding: 8px 6px; text-align: center; font-weight: 700; font-size: 11px; }
+  .bono-table td { padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--borde); font-weight: 600; }
+  .bono-table tr:nth-child(even) td { background: var(--gris-clar); }
+  .bono-table td:first-child { text-align: left; font-weight: 700; color: var(--azul); }
+  .bono-table .td-lab { color: var(--azul-med); }
+  .bono-table .td-fest { color: #6A1B9A; }
+
+  .cat-header { background: var(--azul-clar); padding: 10px 14px; font-size: 13px; font-weight: 700; color: var(--azul); display: flex; justify-content: space-between; align-items: center; }
+  .cat-sub { font-size: 11px; color: var(--azul-med); font-weight: 500; }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--texto-sec); font-size: 14px; }
+  .empty-icon { font-size: 46px; margin-bottom: 12px; }
+
+  .snackbar { position: fixed; bottom: 95px; left: 50%; transform: translateX(-50%) translateY(20px); background: #1A3A5C; color: white; padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; opacity: 0; transition: all 0.3s; z-index: 999; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,0.25); }
+  .snackbar.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* BANNER PLAN */
+  .plan-banner { background: linear-gradient(135deg, var(--azul) 0%, #2E6DA4 100%); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; color: white; display: flex; align-items: center; gap: 12px; }
+  .plan-banner .pb-icon { font-size: 28px; flex-shrink: 0; }
+  .plan-banner .pb-titulo { font-size: 13px; font-weight: 800; }
+  .plan-banner .pb-sub { font-size: 11px; opacity: 0.8; margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ PANTALLA DE SEGURIDAD ═══════════════════════════════════ -->
+<div id="pantalla-seguridad" style="
+  position:fixed; inset:0; z-index:99999;
+  background:linear-gradient(160deg,#0d1b2a 0%,#1b2838 40%,#1A3A5C 100%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:30px; text-align:center;
+">
+  <div style="width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.1);
+    display:flex;align-items:center;justify-content:center;margin-bottom:20px;
+    box-shadow:0 0 30px rgba(46,109,164,0.3)">
+    <span style="font-size:36px">🔐</span>
+  </div>
+  <div style="color:white;font-size:20px;font-weight:800;margin-bottom:6px">Control de Jornada</div>
+  <div style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:24px">Acceso protegido · Máximo 2 dispositivos</div>
+
+  <!-- BLOQUEADO: ya se usaron los 2 slots -->
+  <div id="seg-bloqueado" style="display:none; padding:20px; background:rgba(192,57,43,0.15); border:1px solid rgba(192,57,43,0.4); border-radius:14px; max-width:320px">
+    <div style="font-size:36px;margin-bottom:10px">🚫</div>
+    <div style="color:#e74c3c;font-size:17px;font-weight:800;margin-bottom:8px">Acceso Denegado</div>
+    <div style="color:rgba(255,255,255,0.6);font-size:13px;line-height:1.6">
+      Los 2 dispositivos permitidos ya están activados.<br>No se puede acceder desde este móvil.
+    </div>
+    <div style="margin-top:16px; padding:12px; background:rgba(255,255,255,0.06); border-radius:10px">
+      <div style="color:rgba(255,255,255,0.4);font-size:11px">Dispositivos activos</div>
+      <div style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:6px" id="seg-dispositivos-info"></div>
+    </div>
+  </div>
+
+  <!-- FORMULARIO PIN -->
+  <div id="seg-formulario" style="width:100%; max-width:320px">
+    <!-- Selector de rol -->
+    <div style="display:flex; gap:8px; margin-bottom:20px">
+      <button onclick="setRolPin('admin')" id="btn-rol-admin" style="
+        flex:1; padding:12px 8px; border-radius:10px; cursor:pointer; text-align:center;
+        border:2px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.6);
+        font-size:13px; font-weight:700; transition:all 0.2s">
+        👑 Administrador
+      </button>
+      <button onclick="setRolPin('trabajador')" id="btn-rol-trabajador" style="
+        flex:1; padding:12px 8px; border-radius:10px; cursor:pointer; text-align:center;
+        border:2px solid rgba(255,255,255,0.15); background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.6);
+        font-size:13px; font-weight:700; transition:all 0.2s">
+        👷 Trabajador
+      </button>
+    </div>
+
+    <div style="color:rgba(255,255,255,0.6);font-size:13px;margin-bottom:14px" id="seg-instruccion">Selecciona tu rol y escribe tu PIN</div>
+
+    <div style="display:flex; gap:8px; justify-content:center; margin-bottom:16px">
+      <input type="password" id="pin-1" maxlength="1" inputmode="numeric" pattern="[0-9]"
+        style="width:52px;height:60px;text-align:center;font-size:26px;font-weight:800;
+        border:2px solid rgba(255,255,255,0.2);border-radius:12px;background:rgba(255,255,255,0.08);
+        color:white;outline:none" oninput="pinAvanzar(1)" onfocus="this.select()">
+      <input type="password" id="pin-2" maxlength="1" inputmode="numeric" pattern="[0-9]"
+        style="width:52px;height:60px;text-align:center;font-size:26px;font-weight:800;
+        border:2px solid rgba(255,255,255,0.2);border-radius:12px;background:rgba(255,255,255,0.08);
+        color:white;outline:none" oninput="pinAvanzar(2)" onfocus="this.select()">
+      <input type="password" id="pin-3" maxlength="1" inputmode="numeric" pattern="[0-9]"
+        style="width:52px;height:60px;text-align:center;font-size:26px;font-weight:800;
+        border:2px solid rgba(255,255,255,0.2);border-radius:12px;background:rgba(255,255,255,0.08);
+        color:white;outline:none" oninput="pinAvanzar(3)" onfocus="this.select()">
+      <input type="password" id="pin-4" maxlength="1" inputmode="numeric" pattern="[0-9]"
+        style="width:52px;height:60px;text-align:center;font-size:26px;font-weight:800;
+        border:2px solid rgba(255,255,255,0.2);border-radius:12px;background:rgba(255,255,255,0.08);
+        color:white;outline:none" oninput="pinAvanzar(4)" onfocus="this.select()">
+    </div>
+    <div id="seg-error" style="display:none;color:#e74c3c;font-size:13px;font-weight:600;margin-bottom:12px"></div>
+    <button onclick="verificarPin()" id="btn-activar" style="
+      width:100%;padding:15px;background:linear-gradient(135deg,#2E6DA4,#1A3A5C);
+      color:white;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;
+      box-shadow:0 4px 16px rgba(46,109,164,0.4)">
+      🔓 Activar App
+    </button>
+    <div style="color:rgba(255,255,255,0.3);font-size:11px;margin-top:16px;line-height:1.5">
+      🔒 Solo 2 dispositivos permitidos<br>Cada PIN vincula la app a un único móvil
+    </div>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>⏱ Control de Jornada</h1>
+      <div class="header-sub">Grupo Operaciones 2026 · 25 de mes a 24 del siguiente</div>
+    </div>
+    <div class="period-badge" id="periodoActual">Cargando...</div>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showTab('registro')" id="tab-registro"><span class="tab-icon">📝</span>Registrar</button>
+  <button class="nav-tab" onclick="showTab('historial')" id="tab-historial"><span class="tab-icon">📅</span>Historial</button>
+  <button class="nav-tab" onclick="showTab('resumen')" id="tab-resumen"><span class="tab-icon">📊</span>Resumen</button>
+  <button class="nav-tab" onclick="showTab('proyectos')" id="tab-proyectos"><span class="tab-icon">🏗️</span>Proyectos</button>
+  <button class="nav-tab" onclick="showTab('config')" id="tab-config"><span class="tab-icon">⚙️</span>Config</button>
+</div>
+
+<!-- ═══════════════════════════════════ REGISTRO ═══════════════════════════════════ -->
+<div class="section active" id="section-registro">
+
+  <div class="plan-banner">
+    <div class="pb-icon">🏢</div>
+    <div><div class="pb-titulo">Plan de Bonos – Grupo Operaciones 2026</div><div class="pb-sub">Tarifas oficiales del plan cargadas automáticamente</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>🏗️ Datos del Proyecto</div>
+    <div class="form-row">
+      <label class="form-label">🔢 Código de Proyecto</label>
+      <input class="form-input" id="codProyecto" type="text" placeholder="Ej. PRY-2026-001" oninput="guardarConfig()">
+    </div>
+    <div class="form-row">
+      <label class="form-label">📛 Nombre de Proyecto</label>
+      <input class="form-input" id="nombreProyecto" type="text" placeholder="Ej. Limpieza Hospital Central" oninput="guardarConfig()">
+    </div>
+    <div class="form-row">
+      <label class="form-label">👔 Responsable de Proyecto</label>
+      <input class="form-input" id="respProyecto" type="text" placeholder="Ej. Juan García" oninput="guardarConfig()">
+    </div>
+    <div class="form-row">
+      <label class="form-label">🗺️ Ubicación del Proyecto</label>
+      <input class="form-input" id="ubicProyecto" type="text" placeholder="Ej. C/ Mayor 10, Madrid" oninput="guardarConfig()">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>Datos del Trabajador</div>
+    <div class="form-row">
+      <label class="form-label">👤 Nombre del Trabajador</label>
+      <div style="display:flex; gap:8px; align-items:stretch">
+        <input class="form-input" id="nombreTrabajador" type="text" placeholder="Introduce tu nombre completo" oninput="guardarConfig()" style="flex:1">
+        <button id="btn-lock-nombre" onclick="bloquearNombre()" style="padding:0 16px; border:2px solid var(--verde); background:var(--verde-clar); color:var(--verde); border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap">✅ Confirmar</button>
+      </div>
+      <div id="nombre-bloqueado-info" style="display:none; margin-top:6px; padding:8px 12px; background:#ECEFF1; border-radius:8px; font-size:12px; color:#37474F; display:none">
+        🔒 Nombre registrado y bloqueado — no se puede modificar
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">🏷️ Categoría Profesional</label>
+      <select class="form-select" id="categoria" onchange="actualizarResumen(); guardarConfig()">
+        <option value="">— Selecciona categoría —</option>
+        <option value="limpiador">Limpiador (Aprendiz) — 978 €/mes</option>
+        <option value="resp_equipo">Responsable de Equipo (Auxiliar) — 1.059 €/mes</option>
+        <option value="enc_grupo">Encargado de Grupo (Técnico) — 1.106 €/mes</option>
+        <option value="sup_sector">Supervisor de Sector (Resp. Proyecto) — 1.145 €/mes</option>
+      </select>
+    </div>
+    <div id="info-categoria" style="display:none" class="alerta info">
+      <span id="info-cat-texto"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>Jornada de Hoy</div>
+    <div class="form-row">
+      <label class="form-label">📅 Fecha</label>
+      <input class="form-input" id="fecha" type="date" onchange="actualizarResumen(); detectarTipoDia()">
+    </div>
+    <div class="form-row">
+      <label class="form-label">📋 Tipo de Día</label>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+        <button class="toggle-btn active-lab" id="btn-lab" onclick="setTipoDia('lab')">📅 Laborable</button>
+        <button class="toggle-btn" id="btn-fest" onclick="setTipoDia('fest')">🎉 Festivo / Finde</button>
+        <button class="toggle-btn" id="btn-nave" onclick="setTipoDia('nave')">🏭 Laborable en nave</button>
+        <button class="toggle-btn" id="btn-descanso" onclick="setTipoDia('descanso')">😴 Descanso</button>
+        <button class="toggle-btn" id="btn-libre" onclick="setTipoDia('libre')" style="grid-column:1/3">🔔 Libre / Localizable</button>
+      </div>
+    </div>
+    <div id="aviso-tipo-dia" style="display:none" class="alerta info"><span id="texto-tipo-dia"></span></div>
+    <div class="form-row">
+      <label class="form-label">📍 Lugar de Trabajo</label>
+      <div class="lugar-grupo">
+        <div class="lugar-group">
+          <button class="lugar-btn active-madrid" id="btn-madrid" onclick="setLugar('madrid')">🏙️ Madrid</button>
+          <button class="lugar-btn" id="btn-fuera" onclick="setLugar('fuera')">🚗 Fuera de Madrid</button>
+        </div>
+      </div>
+    </div>
+    <div id="dieta-aviso" style="display:none" class="alerta warn">
+      🍽️ Dieta aplicada: <strong id="dietaImporte">—</strong> (según día de la semana)
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>Horario de Trabajo</div>
+    <div class="form-row-2">
+      <div class="form-row">
+        <label class="form-label">🟢 Hora Inicio</label>
+        <input class="form-input" type="time" id="horaInicio" value="08:00" onchange="actualizarResumen()">
+      </div>
+      <div class="form-row">
+        <label class="form-label">🔴 Hora Fin</label>
+        <input class="form-input" type="time" id="horaFin" value="16:00" onchange="actualizarResumen()">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">🍽️ Pausa para Comer</label>
+      <div class="toggle-group" style="margin-bottom:8px">
+        <button class="toggle-btn active-si" id="btn-si" onclick="setComida('si')">✅ SÍ – Se descuenta</button>
+        <button class="toggle-btn" id="btn-no" onclick="setComida('no')">❌ NO – Sin descuento</button>
+      </div>
+      <div id="duracion-comida" class="toggle-group">
+        <button class="toggle-btn active-lab" id="btn-30" onclick="setDuracionComida(30)">🕐 30 minutos</button>
+        <button class="toggle-btn" id="btn-60" onclick="setDuracionComida(60)">🕐 1 hora</button>
+      </div>
+    </div>
+    <div id="aviso-comida" class="alerta info">ℹ️ Pausa de <strong id="minPausa">30</strong> min descontada de la jornada laboral</div>
+    <div id="aviso-noche" style="display:none" class="alerta morada">🌙 <span id="texto-noche"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>Resumen de Jornada</div>
+    <div class="resumen-grid" style="margin-bottom:12px">
+      <div class="resumen-item destaca">
+        <span class="ri-valor" id="res-horas">0,00 h</span>
+        <span class="ri-label">Horas Trabajadas</span>
+      </div>
+      <div class="resumen-item verde">
+        <span class="ri-valor" id="res-extras">0,00 h</span>
+        <span class="ri-label">Horas Extras</span>
+      </div>
+      <div class="resumen-item">
+        <span class="ri-valor" id="res-inicio">—</span>
+        <span class="ri-label">Inicio Jornada</span>
+      </div>
+      <div class="resumen-item">
+        <span class="ri-valor" id="res-fin">—</span>
+        <span class="ri-label">Fin Jornada</span>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="alerta info" style="margin-bottom:10px; font-size:11px">💼 Salario fijo mensual: <strong id="res-salario-fijo">— €</strong> — se suma al cierre del período, no al día</div>
+    <div class="concepto-row bono-d"><span class="concepto-nombre">🎯 Bono diario (<span id="res-tipo-dia">laborable</span>)</span><span class="concepto-valor" id="res-bono-dia">0,00 €</span></div>
+    <div class="concepto-row extra"><span class="concepto-nombre">⚡ Horas extras</span><span class="concepto-valor" id="res-hextra">0,00 €</span></div>
+    <div class="concepto-row noc"><span class="concepto-nombre">🌙 Bono noche (23h+4h)</span><span class="concepto-valor" id="res-nocturn">0,00 €</span></div>
+    <div class="concepto-row dieta" id="fila-dieta" style="display:none"><span class="concepto-nombre">🍽️ Dieta (fuera Madrid) <em style="font-size:11px;color:#999">· solo informativa</em></span><span class="concepto-valor" id="res-dieta">0,00 €</span></div>
+    <div class="concepto-row total-row"><span class="concepto-nombre">💰 TOTAL DÍA (sin salario fijo)</span><span class="concepto-valor" id="res-total">— €</span></div>
+  </div>
+
+  <div class="form-row">
+    <label class="form-label">💬 Observaciones (opcional)</label>
+    <input class="form-input" id="observaciones" type="text" placeholder="Notas del día...">
+  </div>
+  <button class="btn-guardar" onclick="guardarJornada()">💾 Guardar Jornada del Día</button>
+</div>
+
+<!-- ═══════════════════════════════════ HISTORIAL ═══════════════════════════════════ -->
+<div class="section" id="section-historial">
+  <div class="periodo-info">
+    <div><div class="pi-label">Período Actual</div><div class="pi-valor" id="periodoLabel">—</div></div>
+    <div style="text-align:right"><div class="pi-label">Días registrados</div><div class="pi-valor" id="diasRegistrados">0</div></div>
+  </div>
+  <div id="lista-historial">
+    <div class="empty"><div class="empty-icon">📭</div>Aún no hay registros.<br>¡Empieza registrando la jornada de hoy!</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ RESUMEN ═══════════════════════════════════ -->
+<div class="section" id="section-resumen">
+  <div class="total-card">
+    <div class="total-label">💰 Total del Período</div>
+    <div class="total-valor" id="tot-total">0,00 €</div>
+    <div class="total-sub" id="tot-periodo">Período: —</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>Desglose del Período</div>
+    <div class="resumen-grid" style="margin-bottom:14px">
+      <div class="resumen-item"><span class="ri-valor" id="tot-dias">0</span><span class="ri-label">Días Trabajados</span></div>
+      <div class="resumen-item destaca"><span class="ri-valor" id="tot-horas">0,00 h</span><span class="ri-label">Horas Totales</span></div>
+      <div class="resumen-item verde"><span class="ri-valor" id="tot-extras">0,00 h</span><span class="ri-label">Horas Extras</span></div>
+      <div class="resumen-item naranja"><span class="ri-valor" id="tot-dias-fuera">0</span><span class="ri-label">Días Fuera Madrid</span></div>
+      <div class="resumen-item morado"><span class="ri-valor" id="tot-dias-fest">0</span><span class="ri-label">Días Festivos</span></div>
+      <div class="resumen-item morado"><span class="ri-valor" id="tot-noches">0</span><span class="ri-label">Bonos Noche</span></div>
+      <div class="resumen-item" style="background:#E0F2F1; border-color:#00897B"><span class="ri-valor" id="tot-dias-nave" style="color:#00695C">0</span><span class="ri-label">Días en Nave</span></div>
+      <div class="resumen-item" style="background:#ECEFF1; border-color:#607D8B"><span class="ri-valor" id="tot-dias-descanso" style="color:#37474F">0</span><span class="ri-label">Días Descanso</span></div>
+      <div class="resumen-item" style="background:#ECEFF1; border-color:#607D8B; grid-column:1/3"><span class="ri-valor" id="tot-dias-libre" style="color:#37474F">0</span><span class="ri-label">Días Libre-Localizable</span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="concepto-row"><span class="concepto-nombre">💼 Salario fijo mensual</span><span class="concepto-valor" style="font-size:16px" id="tot-salbase">0,00 €</span></div>
+    <div class="sep"></div>
+    <div class="concepto-row bono-d"><span class="concepto-nombre">🎯 Σ Bonos diarios</span><span class="concepto-valor" id="tot-bono-dia">0,00 €</span></div>
+    <div class="concepto-row extra"><span class="concepto-nombre">⚡ Σ Horas extras</span><span class="concepto-valor" id="tot-hextra">0,00 €</span></div>
+    <div class="concepto-row noc"><span class="concepto-nombre">🌙 Σ Bonos noche</span><span class="concepto-valor" id="tot-nocturn">0,00 €</span></div>
+    <div class="concepto-row total-row"><span class="concepto-nombre">💰 TOTAL PERÍODO (salario + extras + bonos)</span><span class="concepto-valor" id="tot-total2">0,00 €</span></div>
+  </div>
+
+  <!-- BLOQUE DIETAS INFORMATIVO (aparte) -->
+  <div class="card" id="card-dietas-info" style="display:none">
+    <div class="card-title" style="border-bottom-color:#E67E22"><div class="dot" style="background:#E67E22"></div>🍽️ Dietas (solo informativo — no suma al total)</div>
+    <div class="concepto-row">
+      <span class="concepto-nombre">L–V (lunes a viernes)</span>
+      <span class="concepto-valor" style="color:#E67E22"><span id="tot-dieta-lv-dias">0</span> días × <span id="tot-dieta-lv-tarifa">30,00</span> €</span>
+    </div>
+    <div class="concepto-row">
+      <span class="concepto-nombre" style="font-weight:700; color:#E67E22">Subtotal L–V</span>
+      <span class="concepto-valor" style="font-size:16px; color:#E67E22" id="tot-dieta-lv">0,00 €</span>
+    </div>
+    <div class="sep"></div>
+    <div class="concepto-row">
+      <span class="concepto-nombre">S–D (sábado y domingo)</span>
+      <span class="concepto-valor" style="color:#9C27B0"><span id="tot-dieta-fs-dias">0</span> días × <span id="tot-dieta-fs-tarifa">34,00</span> €</span>
+    </div>
+    <div class="concepto-row">
+      <span class="concepto-nombre" style="font-weight:700; color:#9C27B0">Subtotal S–D</span>
+      <span class="concepto-valor" style="font-size:16px; color:#9C27B0" id="tot-dieta-fs">0,00 €</span>
+    </div>
+    <div class="sep"></div>
+    <div class="concepto-row" style="background:var(--naranja-clar); border-radius:8px; padding:12px; border:none; margin-top:4px">
+      <span class="concepto-nombre" style="font-weight:700; color:var(--naranja)">🍽️ TOTAL DIETAS DEL PERÍODO</span>
+      <span class="concepto-valor" style="font-size:18px; color:var(--naranja); font-weight:800" id="tot-dieta-total">0,00 €</span>
+    </div>
+    <div style="font-size:11px; color:#999; text-align:center; margin-top:8px; line-height:1.4">
+      ℹ️ Este importe es solo informativo y <strong>no se incluye</strong> en el Total del Período
+    </div>
+  </div>
+  <button class="btn-sec" onclick="exportarTexto()">📋 Exportar / Copiar Resumen</button>
+  <button class="btn-sec" onclick="editarPeriodo()" style="border-color:var(--naranja); color:var(--naranja); background:var(--naranja-clar)">✏️ Editar Período (corregir fechas)</button>
+  <button class="btn-sec btn-rojo" onclick="cerrarPeriodo()">🗂️ Cerrar Período y Archivar</button>
+</div>
+
+<!-- ═══════════════════════════════════ PROYECTOS (REGISTRO NO EDITABLE) ═══════════════════════════════════ -->
+<div class="section" id="section-proyectos">
+  <div class="plan-banner" style="background:linear-gradient(135deg,#1E7E34 0%,#28a745 100%)">
+    <div class="pb-icon">🔒</div>
+    <div><div class="pb-titulo">Registro de Proyectos</div><div class="pb-sub">Datos sellados — no editables ni modificables</div></div>
+  </div>
+
+  <div style="display:flex; gap:8px; margin-bottom:14px">
+    <button class="toggle-btn active-lab" id="btn-vista-sem" onclick="setVistaProyecto('semanal')" style="flex:1; padding:12px">📆 Semanal</button>
+    <button class="toggle-btn" id="btn-vista-mes" onclick="setVistaProyecto('mensual')" style="flex:1; padding:12px">📅 Mensual</button>
+  </div>
+
+  <div id="lista-proyectos">
+    <div class="empty"><div class="empty-icon">🗂️</div>Aún no hay registros sellados.<br>Cada jornada guardada queda archivada aquí automáticamente.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ CONFIG ═══════════════════════════════════ -->
+<div class="section" id="section-config">
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>📋 Plan de Bonos Grupo Operaciones 2026</div>
+    <p style="font-size:12px; color:var(--texto-sec); margin-bottom:12px">Datos oficiales cargados del plan. Todos los valores son editables.</p>
+
+    <table class="bono-table">
+      <thead>
+        <tr><th>Categoría</th><th>Lab. Madrid</th><th>Fest. Madrid</th><th>Lab. Fuera</th><th>Fest. Fuera</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Limpiador</td><td class="td-lab">15,00 €</td><td class="td-fest">50,00 €</td><td class="td-lab">21,00 €</td><td class="td-fest">56,00 €</td></tr>
+        <tr><td>Resp. Equipo</td><td class="td-lab">18,00 €</td><td class="td-fest">53,00 €</td><td class="td-lab">23,00 €</td><td class="td-fest">59,00 €</td></tr>
+        <tr><td>Enc. Grupo</td><td class="td-lab">20,00 €</td><td class="td-fest">56,00 €</td><td class="td-lab">30,00 €</td><td class="td-fest">64,00 €</td></tr>
+        <tr><td>Sup. Sector</td><td class="td-lab">26,00 €</td><td class="td-fest">64,00 €</td><td class="td-lab">37,00 €</td><td class="td-fest">77,00 €</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>⏱ Jornada y Pausas</div>
+    <div class="config-row">
+      <div><div class="config-label">Horas jornada estándar</div><div class="config-sub">Antes de contar como extra</div></div>
+      <input class="config-input" id="cfg-jornada" type="number" value="8" min="1" max="12" step="0.5" oninput="guardarConfig(); actualizarResumen()">
+    </div>
+    <div class="config-row">
+      <div><div class="config-label">Pausa comida (minutos)</div><div class="config-sub">Se descuenta si se marca SÍ</div></div>
+      <input class="config-input" id="cfg-pausa" type="number" value="30" min="0" max="120" step="5" oninput="guardarConfig(); actualizarResumen()">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>🌙 Bono Noche</div>
+    <div class="alerta morada" style="margin-bottom:12px">10,00 € si se trabaja a partir de las 23:00 h y se completan 4 horas o más en turno nocturno.</div>
+    <div class="config-row">
+      <div><div class="config-label">Importe bono noche</div><div class="config-sub">Por jornada nocturna</div></div>
+      <input class="config-input" id="cfg-bono-noche" type="number" value="10" min="0" step="0.5" oninput="guardarConfig()">
+    </div>
+    <div class="config-row">
+      <div><div class="config-label">Hora inicio nocturnidad</div><div class="config-sub">Activación del bono noche</div></div>
+      <input class="config-input" id="cfg-noc-ini" type="time" value="23:00" oninput="guardarConfig(); actualizarResumen()">
+    </div>
+    <div class="config-row">
+      <div><div class="config-label">Horas mínimas (bono noche)</div><div class="config-sub">Para aplicar el bono</div></div>
+      <input class="config-input" id="cfg-noc-min-h" type="number" value="4" min="1" max="8" step="0.5" oninput="guardarConfig(); actualizarResumen()">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>🍽️ Dietas (Fuera de Madrid)</div>
+    <div class="alerta warn" style="margin-bottom:12px">Solo se aplica cuando el lugar de trabajo es Fuera de Madrid.</div>
+    <div class="config-row">
+      <div><div class="config-label">Dieta L–V (laborable)</div><div class="config-sub">De lunes a viernes</div></div>
+      <input class="config-input" id="cfg-dieta-lv" type="number" value="30" min="0" step="0.5" oninput="guardarConfig()">
+    </div>
+    <div class="config-row">
+      <div><div class="config-label">Dieta fin de semana</div><div class="config-sub">Sábado y domingo</div></div>
+      <input class="config-input" id="cfg-dieta-fs" type="number" value="34" min="0" step="0.5" oninput="guardarConfig()">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="dot"></div>💼 Tarifas por Categoría</div>
+    <div id="tablas-categoria"></div>
+  </div>
+
+  <button class="btn-guardar" onclick="guardarConfig(); showSnack('✅ Configuración guardada')">💾 Guardar Configuración</button>
+  <button class="btn-sec btn-rojo" onclick="if(confirm('¿Borrar TODOS los registros?')) borrarTodo()">🗑️ Borrar Todos los Datos</button>
+</div>
+
+<div class="snackbar" id="snackbar">✅ Guardado</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  🔐 SEGURIDAD — 2 DISPOSITIVOS CON PIN INDIVIDUAL
+// ══════════════════════════════════════════════════════════════
+// ⚠️ CAMBIA ESTOS PIN ANTES DE COMPARTIR:
+const PIN_ADMIN      = '2026';   // PIN para tu móvil (Administrador)
+const PIN_TRABAJADOR = '7890';   // PIN para el móvil del trabajador
+// ─────────────────────────────────────────────────────────────
+const AUTH_KEY = 'jornada_auth_v2';
+let rolSeleccionado = '';
+
+function generarDeviceId() {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.textBaseline = 'top'; ctx.font = '14px Arial'; ctx.fillText('fp', 2, 2);
+  const info = [
+    navigator.userAgent, screen.width + 'x' + screen.height,
+    screen.colorDepth, new Date().getTimezoneOffset(),
+    navigator.language, navigator.hardwareConcurrency || 0,
+    c.toDataURL().slice(0, 80)
+  ].join('|');
+  let h = 0;
+  for (let i = 0; i < info.length; i++) { h = ((h << 5) - h) + info.charCodeAt(i); h |= 0; }
+  return 'D-' + Math.abs(h).toString(36).toUpperCase();
+}
+
+function verificarSeguridad() {
+  const pantalla = document.getElementById('pantalla-seguridad');
+  try {
+    const auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+    if (auth && auth.activado) {
+      const currentId = generarDeviceId();
+      if (auth.deviceId === currentId) {
+        // Este dispositivo está activado — entrar
+        pantalla.style.display = 'none';
+        return;
+      }
+      // Datos copiados de otro dispositivo — limpiar y pedir PIN
+      localStorage.removeItem(AUTH_KEY);
+    }
+  } catch(e) {}
+  // Mostrar pantalla de PIN
+  document.getElementById('pin-1').focus();
+}
+
+function setRolPin(rol) {
+  rolSeleccionado = rol;
+  const btnA = document.getElementById('btn-rol-admin');
+  const btnT = document.getElementById('btn-rol-trabajador');
+  const inst = document.getElementById('seg-instruccion');
+  btnA.style.borderColor = rol === 'admin' ? '#FFD54F' : 'rgba(255,255,255,0.15)';
+  btnA.style.background = rol === 'admin' ? 'rgba(255,213,79,0.15)' : 'rgba(255,255,255,0.08)';
+  btnA.style.color = rol === 'admin' ? '#FFD54F' : 'rgba(255,255,255,0.6)';
+  btnT.style.borderColor = rol === 'trabajador' ? '#4FC3F7' : 'rgba(255,255,255,0.15)';
+  btnT.style.background = rol === 'trabajador' ? 'rgba(79,195,247,0.15)' : 'rgba(255,255,255,0.08)';
+  btnT.style.color = rol === 'trabajador' ? '#4FC3F7' : 'rgba(255,255,255,0.6)';
+  inst.textContent = rol === 'admin' ? '👑 Introduce tu PIN de Administrador' : '👷 Introduce tu PIN de Trabajador';
+  document.getElementById('seg-error').style.display = 'none';
+  [1,2,3,4].forEach(i => { document.getElementById('pin-'+i).value = ''; });
+  document.getElementById('pin-1').focus();
+}
+
+function pinAvanzar(n) {
+  const el = document.getElementById('pin-' + n);
+  if (el.value.length >= 1) {
+    el.value = el.value.slice(-1);
+    if (n < 4) document.getElementById('pin-' + (n + 1)).focus();
+    else verificarPin();
+  }
+}
+
+function verificarPin() {
+  if (!rolSeleccionado) {
+    mostrarErrorPin('⚠️ Selecciona tu rol primero: Administrador o Trabajador');
+    return;
+  }
+  const pin = [1,2,3,4].map(i => document.getElementById('pin-' + i).value).join('');
+  if (pin.length < 4) { document.getElementById('pin-1').focus(); return; }
+
+  const pinEsperado = rolSeleccionado === 'admin' ? PIN_ADMIN : PIN_TRABAJADOR;
+
+  if (pin !== pinEsperado) {
+    mostrarErrorPin('❌ PIN incorrecto para ' + (rolSeleccionado === 'admin' ? 'Administrador' : 'Trabajador'));
+    [1,2,3,4].forEach(i => {
+      const el = document.getElementById('pin-'+i);
+      el.value = ''; el.style.borderColor = '#e74c3c';
+      setTimeout(() => el.style.borderColor = 'rgba(255,255,255,0.2)', 1500);
+    });
+    document.getElementById('pin-1').focus();
+    return;
+  }
+
+  // PIN correcto — activar en este dispositivo
+  const deviceId = generarDeviceId();
+  try {
+    localStorage.setItem(AUTH_KEY, JSON.stringify({
+      activado: true,
+      rol: rolSeleccionado,
+      deviceId: deviceId,
+      fecha: new Date().toISOString()
+    }));
+  } catch(e) {}
+  document.getElementById('pantalla-seguridad').style.display = 'none';
+}
+
+function mostrarErrorPin(msg) {
+  const el = document.getElementById('seg-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+document.addEventListener('DOMContentLoaded', verificarSeguridad);
+
+// ══════════════════════════════════════════════════════════════
+//  PLAN DE BONOS GRUPO OPERACIONES 2026 – datos oficiales
+// ══════════════════════════════════════════════════════════════
+const CATS = {
+  limpiador: {
+    nombre: 'Limpiador (Aprendiz)',
+    salario: 978,
+    hextra: 7.50,
+    // bono diario: [lab_madrid, fest_madrid, lab_fuera, fest_fuera]
+    bonoDiario: { lab_madrid: 15, fest_madrid: 50, lab_fuera: 21, fest_fuera: 56 },
+  },
+  resp_equipo: {
+    nombre: 'Responsable de Equipo (Auxiliar)',
+    salario: 1059,
+    hextra: 8.00,
+    bonoDiario: { lab_madrid: 18, fest_madrid: 53, lab_fuera: 23, fest_fuera: 59 },
+  },
+  enc_grupo: {
+    nombre: 'Encargado de Grupo (Técnico)',
+    salario: 1106,
+    hextra: 10.00,
+    bonoDiario: { lab_madrid: 20, fest_madrid: 56, lab_fuera: 30, fest_fuera: 64 },
+  },
+  sup_sector: {
+    nombre: 'Supervisor de Sector (Resp. Proyecto)',
+    salario: 1145,
+    hextra: 12.00,
+    bonoDiario: { lab_madrid: 26, fest_madrid: 64, lab_fuera: 37, fest_fuera: 77 },
+  },
+};
+
+// ── ESTADO ─────────────────────────────────────────────────────────────────
+let estado = {
+  lugar: 'madrid',
+  comida: 'si',
+  duracionComida: 30,
+  tipoDia: 'lab',
+  vistaProyecto: 'semanal',
+  registros: [],
+  config: {
+    jornada: 8, pausa: 30,
+    nocIni: '23:00', nocMinH: 4,
+    bonoNoche: 10,
+    dietaLV: 30, dietaFS: 34,
+  },
+  nombre: '', categoria: '', nombreBloqueado: false,
+  proyecto: { codigo: '', nombre: '', responsable: '', ubicacion: '' },
+};
+
+// ── UTILIDADES ─────────────────────────────────────────────────────────────
+const fmt  = n => (typeof n === 'number' ? n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : n) + '€';
+const fmtH = h => { const hrs = Math.floor(h); const min = Math.round((h - hrs) * 60); if (hrs === 0) return min + 'min'; if (min === 0) return hrs + 'h'; return hrs + 'h ' + min.toString().padStart(2,'0') + 'min'; };
+const fmtN = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function getPeriodo(fecha) {
+  const d = fecha ? new Date(fecha) : new Date();
+  const dia = d.getDate();
+  let iniMes, finMes;
+  if (dia >= 25) {
+    iniMes = new Date(d.getFullYear(), d.getMonth(), 25);
+    finMes = new Date(d.getFullYear(), d.getMonth() + 1, 24);
+  } else {
+    iniMes = new Date(d.getFullYear(), d.getMonth() - 1, 25);
+    finMes = new Date(d.getFullYear(), d.getMonth(), 24);
+  }
+  const opts = { day: '2-digit', month: 'short' };
+  return { inicio: iniMes, fin: finMes, label: `${iniMes.toLocaleDateString('es-ES', opts)} – ${finMes.toLocaleDateString('es-ES', opts)}` };
+}
+
+function toMin(t) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+
+function esFinDeSemana(fecha) {
+  const d = new Date(fecha + 'T12:00:00');
+  return d.getDay() === 0 || d.getDay() === 6;
+}
+
+// Bono noche: 10€ si a partir de nocIni se trabajan nocMinH horas o más
+function calcBonoNoche(ini, fin) {
+  const cfg = estado.config;
+  const nocIniMin = toMin(cfg.nocIni);
+  let iniMin = toMin(ini);
+  let finMin = toMin(fin);
+  if (finMin <= iniMin) finMin += 1440;
+
+  // Horas a partir de nocIniMin
+  const trabajoDesdeNoc = Math.max(0, finMin - Math.max(iniMin, nocIniMin));
+  const horasNocturnas = trabajoDesdeNoc / 60;
+  const aplica = horasNocturnas >= cfg.nocMinH;
+  return { aplica, horasNocturnas, importe: aplica ? cfg.bonoNoche : 0 };
+}
+
+function getCatData(cat) {
+  const base = CATS[cat];
+  if (!base) return null;
+  return {
+    ...base,
+    salario: parseFloat(document.getElementById('cfg-sal-' + cat)?.value || base.salario),
+    hextra:  parseFloat(document.getElementById('cfg-hex-' + cat)?.value || base.hextra),
+    bonoDiario: {
+      lab_madrid:  parseFloat(document.getElementById('cfg-bd-lab-madrid-'  + cat)?.value || base.bonoDiario.lab_madrid),
+      fest_madrid: parseFloat(document.getElementById('cfg-bd-fest-madrid-' + cat)?.value || base.bonoDiario.fest_madrid),
+      lab_fuera:   parseFloat(document.getElementById('cfg-bd-lab-fuera-'   + cat)?.value || base.bonoDiario.lab_fuera),
+      fest_fuera:  parseFloat(document.getElementById('cfg-bd-fest-fuera-'  + cat)?.value || base.bonoDiario.fest_fuera),
+    },
+  };
+}
+
+function getBonoDiarioKey() {
+  const tipo = estado.tipoDia === 'fest' ? 'fest' : 'lab';
+  const lugar = estado.lugar === 'fuera' ? 'fuera' : 'madrid';
+  return `${tipo}_${lugar}`;
+}
+
+function calcularJornada() {
+  const cat = document.getElementById('categoria').value;
+  if (!cat) return null;
+  const catData = getCatData(cat);
+  if (!catData) return null;
+  const cfg = estado.config;
+  const tipo = estado.tipoDia;
+
+  // ── DESCANSO / LIBRE-LOCALIZABLE: no cuenta en el salario ──
+  if (tipo === 'descanso' || tipo === 'libre') {
+    return {
+      ini: '—', fin: '—', totalH: 0, extrasH: 0,
+      bonoDia: 0, extImp: 0,
+      noche: { aplica: false, horasNocturnas: 0, importe: 0 },
+      dietaImp: 0, total: 0, catData, tipoDia: tipo,
+    };
+  }
+
+  const ini = document.getElementById('horaInicio').value;
+  const fin = document.getElementById('horaFin').value;
+  if (!ini || !fin) return null;
+
+  let iniMin = toMin(ini), finMin = toMin(fin);
+  if (finMin <= iniMin) finMin += 1440;
+  let totalMin = finMin - iniMin;
+  if (estado.comida === 'si') totalMin -= estado.duracionComida;
+  const totalH = Math.max(0, totalMin / 60);
+  const extrasH = Math.max(0, totalH - cfg.jornada);
+  const extImp = extrasH * catData.hextra;
+  const noche = calcBonoNoche(ini, fin);
+
+  let bonoDia, dietaImp = 0;
+
+  if (tipo === 'nave') {
+    // ── LABORABLE EN NAVE: solo horas trabajadas, SIN bono ──
+    bonoDia = 0;
+    dietaImp = 0;
+  } else {
+    // ── LABORABLE / FESTIVO: bono diario + dieta si fuera ──
+    const bKey = getBonoDiarioKey();
+    bonoDia = catData.bonoDiario[bKey] || 0;
+    if (estado.lugar === 'fuera') {
+      const fecha = document.getElementById('fecha').value;
+      const esFS = fecha ? esFinDeSemana(fecha) : (tipo === 'fest');
+      dietaImp = esFS ? cfg.dietaFS : cfg.dietaLV;
+    }
+  }
+
+  // Salario NO se divide por día — se suma fijo al cierre del mes
+  // Total diario = solo bono + extras + noche
+  const total = bonoDia + extImp + noche.importe;
+  return { ini, fin, totalH, extrasH, bonoDia, extImp, noche, dietaImp, total, catData, tipoDia: tipo };
+}
+
+// ── ACTUALIZAR UI ──────────────────────────────────────────────────────────
+function actualizarResumen() {
+  const r = calcularJornada();
+  const ini = document.getElementById('horaInicio').value;
+  const fin = document.getElementById('horaFin').value;
+  const cat = document.getElementById('categoria').value;
+  const tipo = estado.tipoDia;
+
+  document.getElementById('res-inicio').textContent = ini || '—';
+  document.getElementById('res-fin').textContent = fin || '—';
+  const minPausaEl = document.getElementById('minPausa');
+  if (minPausaEl) minPausaEl.textContent = estado.comida === 'si' ? estado.duracionComida : 0;
+  const tipoTxt = { lab: 'laborable', fest: 'festivo', nave: 'nave', descanso: 'descanso', libre: 'libre-localizable' };
+  document.getElementById('res-tipo-dia').textContent = tipoTxt[tipo] || 'laborable';
+
+  // Aviso del tipo de día especial (nave / descanso / libre)
+  const avisoTipo = document.getElementById('aviso-tipo-dia');
+  if (tipo === 'descanso') {
+    avisoTipo.style.display = 'flex';
+    avisoTipo.className = 'alerta';
+    avisoTipo.style.background = '#ECEFF1'; avisoTipo.style.color = '#37474F'; avisoTipo.style.border = '1px solid #607D8B';
+    document.getElementById('texto-tipo-dia').innerHTML = '😴 <strong>Descanso</strong> — no contabiliza salario (0,00 €). Solo queda registrado en el calendario.';
+  } else if (tipo === 'libre') {
+    avisoTipo.style.display = 'flex';
+    avisoTipo.className = 'alerta';
+    avisoTipo.style.background = '#ECEFF1'; avisoTipo.style.color = '#37474F'; avisoTipo.style.border = '1px solid #607D8B';
+    document.getElementById('texto-tipo-dia').innerHTML = '🔔 <strong>Libre / Localizable</strong> — no contabiliza salario (0,00 €). Solo queda registrado en el calendario.';
+  } else if (tipo === 'nave') {
+    avisoTipo.style.display = 'flex';
+    avisoTipo.className = 'alerta';
+    avisoTipo.style.background = '#E0F2F1'; avisoTipo.style.color = '#00695C'; avisoTipo.style.border = '1px solid #00897B';
+    document.getElementById('texto-tipo-dia').innerHTML = '🏭 <strong>Laborable en nave</strong> — sin bono diario. Solo horas trabajadas y salario proporcional a esas horas.';
+  } else {
+    avisoTipo.style.display = 'none';
+  }
+
+  // Info categoría
+  const infoEl = document.getElementById('info-categoria');
+  if (cat && CATS[cat]) {
+    const cd = getCatData(cat);
+    infoEl.style.display = 'flex';
+    if (tipo === 'nave') {
+      document.getElementById('info-cat-texto').innerHTML =
+        `<strong>${cd.nombre}</strong> · Salario: ${fmt(cd.salario)}/mes · H. extra: ${fmt(cd.hextra)}/h · Modo nave: sin bono`;
+    } else if (tipo === 'descanso' || tipo === 'libre') {
+      document.getElementById('info-cat-texto').innerHTML =
+        `<strong>${cd.nombre}</strong> · ${tipo === 'descanso' ? 'Día de descanso' : 'Día libre/localizable'}: no computa salario`;
+    } else {
+      const bKey = getBonoDiarioKey();
+      const bVal = cd.bonoDiario[bKey];
+      document.getElementById('info-cat-texto').innerHTML =
+        `<strong>${cd.nombre}</strong> · Salario: ${fmt(cd.salario)}/mes · H. extra: ${fmt(cd.hextra)}/h · Bono hoy: ${fmt(bVal)}`;
+    }
+  } else {
+    infoEl.style.display = 'none';
+  }
+
+  // Aviso dieta (solo lab/fest fuera de Madrid; en nave/descanso/libre no aplica)
+  const sinDieta = (tipo === 'nave' || tipo === 'descanso' || tipo === 'libre');
+  if (estado.lugar === 'fuera' && !sinDieta) {
+    const fecha = document.getElementById('fecha').value;
+    const esFS = fecha ? esFinDeSemana(fecha) : (tipo === 'fest');
+    const cfg = estado.config;
+    const dietaVal = esFS ? cfg.dietaFS : cfg.dietaLV;
+    document.getElementById('dieta-aviso').style.display = 'flex';
+    document.getElementById('dietaImporte').textContent = `${fmt(dietaVal)} ${esFS ? '(fin de semana)' : '(L–V)'}`;
+  } else {
+    document.getElementById('dieta-aviso').style.display = 'none';
+  }
+
+  // Etiqueta dinámica del bono en el resumen
+  const lblBono = document.getElementById('res-tipo-dia');
+  if (lblBono) lblBono.textContent = tipoTxt[tipo] || 'laborable';
+
+  if (!r) {
+    document.getElementById('res-horas').textContent = '0,00 h';
+    document.getElementById('res-extras').textContent = '0,00 h';
+    ['res-bono-dia','res-hextra','res-nocturn','res-total'].forEach(id => document.getElementById(id).textContent = '— €');
+    document.getElementById('res-salario-fijo').textContent = '— €';
+    document.getElementById('aviso-noche').style.display = 'none';
+    return;
+  }
+
+  // Mostrar salario fijo mensual como referencia
+  document.getElementById('res-salario-fijo').textContent = fmt(r.catData.salario) + '/mes';
+
+  document.getElementById('res-horas').textContent = fmtH(r.totalH);
+  document.getElementById('res-extras').textContent = fmtH(r.extrasH);
+  document.getElementById('res-bono-dia').textContent = fmt(r.bonoDia);
+  document.getElementById('res-hextra').textContent = fmt(r.extImp);
+  document.getElementById('res-nocturn').textContent = fmt(r.noche.importe);
+  document.getElementById('res-dieta').textContent = fmt(r.dietaImp);
+  document.getElementById('res-total').textContent = fmt(r.total);
+  document.getElementById('fila-dieta').style.display = (estado.lugar === 'fuera' && tipo !== 'nave' && tipo !== 'descanso') ? 'flex' : 'none';
+
+  // Aviso noche (no aplica en descanso)
+  const avisoNoche = document.getElementById('aviso-noche');
+  if (tipo !== 'descanso' && r.noche.horasNocturnas > 0) {
+    avisoNoche.style.display = 'flex';
+    const cfg = estado.config;
+    if (r.noche.aplica) {
+      document.getElementById('texto-noche').textContent =
+        `✅ Bono noche aplicado (${fmtH(r.noche.horasNocturnas)} desde las ${cfg.nocIni}): +${fmt(r.noche.importe)}`;
+    } else {
+      document.getElementById('texto-noche').textContent =
+        `⏳ ${fmtH(r.noche.horasNocturnas)} nocturnas – necesitas ${cfg.nocMinH}h para el bono noche`;
+    }
+  } else {
+    avisoNoche.style.display = 'none';
+  }
+}
+
+// ── SETTERS ───────────────────────────────────────────────────────────────
+// ── BLOQUEO DE NOMBRE ──────────────────────────────────────────────────────
+function bloquearNombre() {
+  const nombre = document.getElementById('nombreTrabajador').value.trim();
+  if (!nombre) { showSnack('⚠️ Escribe el nombre antes de confirmar'); return; }
+  if (!confirm(`¿Confirmar el nombre "${nombre}"?\n\nUna vez confirmado, no se podrá modificar.`)) return;
+  estado.nombre = nombre;
+  estado.nombreBloqueado = true;
+  guardarStorage();
+  aplicarBloqueoNombre();
+  showSnack('🔒 Nombre registrado y bloqueado');
+}
+
+function aplicarBloqueoNombre() {
+  const input = document.getElementById('nombreTrabajador');
+  const btnLock = document.getElementById('btn-lock-nombre');
+  const infoLock = document.getElementById('nombre-bloqueado-info');
+  if (estado.nombreBloqueado && estado.nombre) {
+    input.value = estado.nombre;
+    input.readOnly = true;
+    input.style.background = '#ECEFF1';
+    input.style.color = '#37474F';
+    input.style.fontWeight = '700';
+    btnLock.style.display = 'none';
+    infoLock.style.display = 'block';
+  } else {
+    input.readOnly = false;
+    input.style.background = '';
+    input.style.color = '';
+    input.style.fontWeight = '';
+    btnLock.style.display = '';
+    infoLock.style.display = 'none';
+  }
+}
+
+function setLugar(l) {
+  estado.lugar = l;
+  document.getElementById('btn-madrid').className = 'lugar-btn' + (l === 'madrid' ? ' active-madrid' : '');
+  document.getElementById('btn-fuera').className  = 'lugar-btn' + (l === 'fuera'  ? ' active-fuera'  : '');
+  actualizarResumen();
+}
+
+function setComida(v) {
+  estado.comida = v;
+  document.getElementById('btn-si').className = 'toggle-btn' + (v === 'si' ? ' active-si' : '');
+  document.getElementById('btn-no').className = 'toggle-btn' + (v === 'no' ? ' active-no' : '');
+  document.getElementById('duracion-comida').style.display = v === 'si' ? 'flex' : 'none';
+  document.getElementById('aviso-comida').style.display = v === 'si' ? 'flex' : 'none';
+  if (v === 'no') {
+    document.getElementById('aviso-comida').style.display = 'flex';
+    document.getElementById('aviso-comida').className = 'alerta ok';
+    document.getElementById('aviso-comida').innerHTML = '✅ Sin pausa de comida — se mantienen todas las horas laborales';
+  } else {
+    document.getElementById('aviso-comida').className = 'alerta info';
+    document.getElementById('aviso-comida').innerHTML = 'ℹ️ Pausa de <strong id="minPausa">' + estado.duracionComida + '</strong> min descontada de la jornada laboral';
+  }
+  actualizarResumen();
+}
+
+function setDuracionComida(min) {
+  estado.duracionComida = min;
+  document.getElementById('btn-30').className = 'toggle-btn' + (min === 30 ? ' active-lab' : '');
+  document.getElementById('btn-60').className = 'toggle-btn' + (min === 60 ? ' active-lab' : '');
+  if (estado.comida === 'si') {
+    document.getElementById('aviso-comida').innerHTML = 'ℹ️ Pausa de <strong id="minPausa">' + min + '</strong> min descontada de la jornada laboral';
+  }
+  guardarConfig();
+  actualizarResumen();
+}
+
+function setTipoDia(t) {
+  estado.tipoDia = t;
+  document.getElementById('btn-lab').className      = 'toggle-btn' + (t === 'lab'      ? ' active-lab'      : '');
+  document.getElementById('btn-fest').className     = 'toggle-btn' + (t === 'fest'     ? ' active-fest'     : '');
+  document.getElementById('btn-nave').className     = 'toggle-btn' + (t === 'nave'     ? ' active-nave'     : '');
+  document.getElementById('btn-descanso').className = 'toggle-btn' + (t === 'descanso' ? ' active-descanso' : '');
+  document.getElementById('btn-libre').className    = 'toggle-btn' + (t === 'libre'    ? ' active-descanso' : '');
+  guardarConfig();
+  actualizarResumen();
+}
+
+function detectarTipoDia() {
+  const fecha = document.getElementById('fecha').value;
+  if (!fecha) return;
+  const esFS = esFinDeSemana(fecha);
+  setTipoDia(esFS ? 'fest' : 'lab');
+}
+
+// ── GUARDAR JORNADA ───────────────────────────────────────────────────────
+function guardarJornada() {
+  const cat = document.getElementById('categoria').value;
+  const fecha = document.getElementById('fecha').value;
+  const nombre = document.getElementById('nombreTrabajador').value.trim();
+  const esLibre = estado.tipoDia === 'descanso' || estado.tipoDia === 'libre';
+  if (!nombre)  { showSnack('⚠️ Indica el nombre del trabajador'); return; }
+  if (!cat)     { showSnack('⚠️ Selecciona una categoría'); return; }
+  if (!fecha)   { showSnack('⚠️ Indica la fecha'); return; }
+  const r = calcularJornada();
+  if (!r)       { showSnack(esLibre ? '⚠️ Selecciona categoría y fecha' : '⚠️ Completa los datos de horario'); return; }
+
+  const obs = document.getElementById('observaciones').value;
+  const registro = {
+    id: editandoId || Date.now(),
+    fecha, nombre, cat,
+    catNombre: r.catData.nombre,
+    lugar: estado.lugar, comida: estado.comida,
+    duracionComida: estado.comida === 'si' ? estado.duracionComida : 0,
+    tipoDia: estado.tipoDia,
+    ini: r.ini, fin: r.fin,
+    totalH: r.totalH, extrasH: r.extrasH,
+    bonoDia: r.bonoDia,
+    extImp: r.extImp, nocImp: r.noche.importe,
+    bonoNocheAplica: r.noche.aplica,
+    dietaImp: r.dietaImp, total: r.total, obs,
+    periodo: getPeriodo(fecha).label,
+    proyecto: {
+      codigo: document.getElementById('codProyecto').value.trim(),
+      nombre: document.getElementById('nombreProyecto').value.trim(),
+      responsable: document.getElementById('respProyecto').value.trim(),
+      ubicacion: document.getElementById('ubicProyecto').value.trim(),
+    },
+    sellado: new Date().toISOString(),
+    editado: editandoId ? new Date().toISOString() : null,
+  };
+
+  if (editandoId) {
+    // Modo edición: reemplazar el registro existente
+    const idx = estado.registros.findIndex(x => x.id === editandoId);
+    if (idx >= 0) {
+      estado.registros[idx] = registro;
+    }
+    editandoId = null;
+    eliminarBannerEdicion();
+    showSnack('✅ Registro actualizado correctamente');
+  } else {
+    // Modo nuevo: verificar si ya existe esa fecha
+    const idx = estado.registros.findIndex(x => x.fecha === fecha);
+    if (idx >= 0) {
+      if (!confirm('Ya existe un registro para esta fecha. ¿Reemplazar?')) return;
+      registro.id = estado.registros[idx].id;
+      estado.registros[idx] = registro;
+    } else {
+      estado.registros.push(registro);
+    }
+  }
+  estado.registros.sort((a,b) => a.fecha.localeCompare(b.fecha));
+  // Bloquear nombre automáticamente tras primer registro
+  if (!estado.nombreBloqueado) {
+    estado.nombre = nombre;
+    estado.nombreBloqueado = true;
+    aplicarBloqueoNombre();
+  }
+  guardarStorage();
+  actualizarHistorial();
+  actualizarTotales();
+  actualizarProyectos();
+  if (!registro.editado) {
+    showSnack('✅ Jornada guardada correctamente');
+  }
+  document.getElementById('observaciones').value = '';
+  // Restaurar fecha de hoy tras guardar
+  const hoy2 = new Date();
+  const pad2 = n => n.toString().padStart(2,'0');
+  document.getElementById('fecha').value = `${hoy2.getFullYear()}-${pad2(hoy2.getMonth()+1)}-${pad2(hoy2.getDate())}`;
+  detectarTipoDia();
+  actualizarResumen();
+}
+
+// ── HISTORIAL ────────────────────────────────────────────────────────────
+function actualizarHistorial() {
+  const cont = document.getElementById('lista-historial');
+  const p = getPeriodo();
+  const rr = getRegistrosPeriodo();
+  document.getElementById('diasRegistrados').textContent = rr.length;
+  document.getElementById('periodoLabel').textContent = p.label;
+
+  if (rr.length === 0) {
+    cont.innerHTML = '<div class="empty"><div class="empty-icon">📭</div>No hay registros en el período actual.</div>';
+    return;
+  }
+
+  const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const tipoBadge = {
+    lab:      { cls: 'laborable', txt: '📅 Laborable' },
+    fest:     { cls: 'festivo',   txt: '🎉 Festivo' },
+    nave:     { cls: '',          txt: '🏭 En nave', style: 'background:#E0F2F1;color:#00695C' },
+    descanso: { cls: '',          txt: '😴 Descanso', style: 'background:#ECEFF1;color:#37474F' },
+    libre:    { cls: '',          txt: '🔔 Libre-Localizable', style: 'background:#ECEFF1;color:#37474F' },
+  };
+  cont.innerHTML = rr.map(r => {
+    const d = new Date(r.fecha + 'T12:00:00');
+    const dName = dias[d.getDay()];
+    const dFmt = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+    const tb = tipoBadge[r.tipoDia] || tipoBadge.lab;
+    const esLibre = r.tipoDia === 'descanso' || r.tipoDia === 'libre';
+    const extrasStr = r.extrasH > 0 ? ` · +${fmtH(r.extrasH)} extra` : '';
+    const nocheStr = r.bonoNocheAplica ? ' · 🌙 Noche' : '';
+    const detalle = esLibre ? 'Sin jornada · no computa salario' : `${r.ini} – ${r.fin} · ${fmtH(r.totalH)}${extrasStr}${nocheStr}`;
+    const badgeTipo = tb.style
+      ? `<span class="hi-badge" style="${tb.style}">${tb.txt}</span>`
+      : `<span class="hi-badge ${tb.cls}">${tb.txt}</span>`;
+    const resp = r.proyecto?.responsable || '';
+    const codProy = r.proyecto?.codigo || '';
+    const nomProy = r.proyecto?.nombre || '';
+    const comidaTxt = r.comida === 'si' ? `🍽️ SÍ (${r.duracionComida || 30} min)` : '🍽️ NO';
+    const editadoTxt = r.editado ? `<span class="hi-badge" style="background:#FFF9C4;color:#F57F17;font-size:9px">✏️ Editado</span>` : '';
+    return `
+    <div class="historial-item" style="flex-direction:column; align-items:stretch; padding:0; overflow:hidden">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; padding:12px 14px; border-bottom:1px solid var(--borde)">
+        <div style="flex:1">
+          <div class="hi-fecha">${dName} ${dFmt} ${editadoTxt}</div>
+          <div class="hi-detalle">${detalle}</div>
+        </div>
+        <div style="text-align:right; flex-shrink:0; margin-left:10px">
+          <div class="hi-total">${fmt(r.total)}</div>
+          <div style="font-size:11px; color:var(--texto-sec)">${comidaTxt}</div>
+        </div>
+      </div>
+      ${(resp || codProy || nomProy) ? `
+      <div style="padding:8px 14px; background:var(--gris-clar); border-bottom:1px solid var(--borde); font-size:12px; line-height:1.6">
+        ${resp ? `<div><strong style="color:var(--azul)">👔 Responsable:</strong> ${resp}</div>` : ''}
+        ${codProy ? `<div><strong style="color:var(--azul)">🔢 Código:</strong> ${codProy}</div>` : ''}
+        ${nomProy ? `<div><strong style="color:var(--azul)">🏗️ Proyecto:</strong> ${nomProy}</div>` : ''}
+      </div>` : ''}
+      <div style="padding:6px 14px; display:flex; flex-wrap:wrap; gap:4px; align-items:center">
+        ${!esLibre ? `<span class="hi-badge ${r.lugar === 'fuera' ? 'fuera' : 'madrid'}">${r.lugar === 'fuera' ? '🚗 Fuera Madrid' : '🏙️ Madrid'}</span>` : ''}
+        ${badgeTipo}
+        ${r.bonoDia > 0 ? `<span class="hi-badge" style="background:#F3E5F5;color:#6A1B9A">🎯 ${fmt(r.bonoDia)}</span>` : ''}
+        <button onclick="borrarRegistro(${r.id})" style="margin-left:auto; width:30px; height:30px; border:none; background:rgba(192,57,43,0.1); color:var(--rojo); border-radius:8px; font-size:15px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getRegistrosPeriodo() {
+  const p = getPeriodo();
+  return estado.registros.filter(r => {
+    const d = new Date(r.fecha + 'T12:00:00');
+    return d >= p.inicio && d <= p.fin;
+  });
+}
+
+function borrarRegistro(id) {
+  const reg = estado.registros.find(r => r.id === id);
+  const fechaTxt = reg ? new Date(reg.fecha + 'T12:00:00').toLocaleDateString('es-ES') : '';
+  if (!confirm(`¿Borrar el registro del ${fechaTxt}?\n\nEsta acción no se puede deshacer.`)) return;
+  estado.registros = estado.registros.filter(r => r.id !== id);
+  guardarStorage(); actualizarHistorial(); actualizarTotales(); actualizarProyectos();
+  showSnack('🗑️ Registro del ' + fechaTxt + ' eliminado');
+}
+
+function borrarDesdeProyecto(id) {
+  const reg = estado.registros.find(r => r.id === id);
+  const fechaTxt = reg ? new Date(reg.fecha + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit', month: 'short' }) : '';
+  if (!confirm(`¿Eliminar el registro del ${fechaTxt} del reporte?\n\nEsta acción no se puede deshacer.`)) return;
+  estado.registros = estado.registros.filter(r => r.id !== id);
+  guardarStorage(); actualizarHistorial(); actualizarTotales(); actualizarProyectos();
+  showSnack('🗑️ ' + fechaTxt + ' eliminado del reporte');
+}
+
+// ── EDITAR REGISTRO ───────────────────────────────────────────────────────
+let editandoId = null;
+
+function editarRegistro(id) {
+  const r = estado.registros.find(x => x.id === id);
+  if (!r) { showSnack('⚠️ Registro no encontrado'); return; }
+
+  editandoId = id;
+
+  // Cargar todos los campos del registro en el formulario
+  document.getElementById('fecha').value = r.fecha;
+  document.getElementById('horaInicio').value = r.ini || '08:00';
+  document.getElementById('horaFin').value = r.fin || '16:00';
+  document.getElementById('categoria').value = r.cat || '';
+  document.getElementById('observaciones').value = r.obs || '';
+
+  // Proyecto
+  if (r.proyecto) {
+    document.getElementById('codProyecto').value = r.proyecto.codigo || '';
+    document.getElementById('nombreProyecto').value = r.proyecto.nombre || '';
+    document.getElementById('respProyecto').value = r.proyecto.responsable || '';
+    document.getElementById('ubicProyecto').value = r.proyecto.ubicacion || '';
+  }
+
+  // Lugar
+  setLugar(r.lugar || 'madrid');
+
+  // Tipo de día
+  setTipoDia(r.tipoDia || 'lab');
+
+  // Comida y duración
+  setComida(r.comida || 'si');
+  if (r.duracionComida) {
+    setDuracionComida(r.duracionComida);
+  }
+
+  // Mostrar banner de edición
+  mostrarBannerEdicion(r);
+
+  // Cambiar a pestaña de registro
+  showTab('registro');
+
+  // Scroll arriba
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  actualizarResumen();
+  showSnack('✏️ Editando registro del ' + new Date(r.fecha + 'T12:00:00').toLocaleDateString('es-ES'));
+}
+
+function mostrarBannerEdicion(r) {
+  eliminarBannerEdicion();
+  const fechaTxt = new Date(r.fecha + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: '2-digit', month: 'long' });
+  const banner = document.createElement('div');
+  banner.id = 'banner-edicion';
+  banner.style.cssText = 'position:sticky;top:90px;z-index:99;margin:0 -14px 12px;padding:12px 16px;background:linear-gradient(135deg,#E67E22,#F39C12);color:white;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(230,126,34,0.4)';
+  banner.innerHTML = `
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:800">✏️ Modo Edición</div>
+      <div style="font-size:12px;opacity:0.9">Editando: ${fechaTxt}</div>
+    </div>
+    <button onclick="cancelarEdicion()" style="padding:8px 14px;background:rgba(255,255,255,0.25);color:white;border:2px solid rgba(255,255,255,0.5);border-radius:8px;font-size:13px;font-weight:700;cursor:pointer">✕ Cancelar</button>
+  `;
+  const section = document.getElementById('section-registro');
+  section.insertBefore(banner, section.firstChild);
+
+  // Cambiar botón guardar
+  const btnGuardar = document.querySelector('.btn-guardar');
+  if (btnGuardar) {
+    btnGuardar.textContent = '💾 Guardar Cambios';
+    btnGuardar.style.background = 'linear-gradient(135deg, #E67E22, #D35400)';
+  }
+}
+
+function eliminarBannerEdicion() {
+  const banner = document.getElementById('banner-edicion');
+  if (banner) banner.remove();
+  const btnGuardar = document.querySelector('.btn-guardar');
+  if (btnGuardar) {
+    btnGuardar.textContent = '💾 Guardar Jornada del Día';
+    btnGuardar.style.background = 'linear-gradient(135deg, var(--azul-med), var(--azul))';
+  }
+}
+
+function cancelarEdicion() {
+  editandoId = null;
+  eliminarBannerEdicion();
+  showSnack('✕ Edición cancelada');
+  // Restaurar fecha de hoy
+  const hoy = new Date();
+  const pad = n => n.toString().padStart(2,'0');
+  document.getElementById('fecha').value = `${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
+  document.getElementById('observaciones').value = '';
+  detectarTipoDia();
+  actualizarResumen();
+}
+
+// ── TOTALES ──────────────────────────────────────────────────────────────
+function actualizarTotales() {
+  const rr = getRegistrosPeriodo();
+  const p = getPeriodo();
+  const suma = k => rr.reduce((s, r) => s + (r[k] || 0), 0);
+  const esLibre = r => r.tipoDia === 'descanso' || r.tipoDia === 'libre';
+  const diasTrabajados = rr.filter(r => !esLibre(r)).length;
+
+  // Salario fijo mensual (del categoría seleccionada)
+  const cat = document.getElementById('categoria').value;
+  const catData = cat ? getCatData(cat) : null;
+  const salarioFijo = catData ? catData.salario : 0;
+
+  // Sumas de conceptos variables (acumulados de cada día)
+  const totalBonos  = suma('bonoDia');
+  const totalExtras = suma('extImp');
+  const totalNoche  = suma('nocImp');
+
+  // TOTAL = Salario fijo + bonos diarios + horas extras + bonos noche
+  const totalPeriodo = salarioFijo + totalBonos + totalExtras + totalNoche;
+
+  document.getElementById('tot-total').textContent = fmt(totalPeriodo);
+  document.getElementById('tot-total2').textContent = fmt(totalPeriodo);
+  document.getElementById('tot-periodo').textContent = 'Período: ' + p.label;
+  document.getElementById('tot-dias').textContent = diasTrabajados;
+  document.getElementById('tot-horas').textContent = fmtH(suma('totalH'));
+  document.getElementById('tot-extras').textContent = fmtH(suma('extrasH'));
+  document.getElementById('tot-dias-fuera').textContent = rr.filter(r => r.lugar === 'fuera' && !esLibre(r)).length;
+  document.getElementById('tot-dias-fest').textContent = rr.filter(r => r.tipoDia === 'fest').length;
+  document.getElementById('tot-noches').textContent = rr.filter(r => r.bonoNocheAplica).length;
+  document.getElementById('tot-dias-nave').textContent = rr.filter(r => r.tipoDia === 'nave').length;
+  document.getElementById('tot-dias-descanso').textContent = rr.filter(r => r.tipoDia === 'descanso').length;
+  document.getElementById('tot-dias-libre').textContent = rr.filter(r => r.tipoDia === 'libre').length;
+  document.getElementById('tot-salbase').textContent = fmt(salarioFijo);
+  document.getElementById('tot-bono-dia').textContent = fmt(totalBonos);
+  document.getElementById('tot-hextra').textContent = fmt(totalExtras);
+  document.getElementById('tot-nocturn').textContent = fmt(totalNoche);
+
+  // ── DIETAS DESGLOSADAS (L-V y S-D) ──
+  const cfg = estado.config;
+  const conDieta = rr.filter(r => r.dietaImp > 0);
+  const dietaLV = conDieta.filter(r => {
+    const d = new Date(r.fecha + 'T12:00:00');
+    return d.getDay() >= 1 && d.getDay() <= 5; // L-V
+  });
+  const dietaFS = conDieta.filter(r => {
+    const d = new Date(r.fecha + 'T12:00:00');
+    return d.getDay() === 0 || d.getDay() === 6; // S-D
+  });
+  const diasLV = dietaLV.length;
+  const diasFS = dietaFS.length;
+  const tarifaLV = cfg.dietaLV || 30;
+  const tarifaFS = cfg.dietaFS || 34;
+  const totalDietaLV = diasLV * tarifaLV;
+  const totalDietaFS = diasFS * tarifaFS;
+  const totalDietas  = totalDietaLV + totalDietaFS;
+
+  const cardDietas = document.getElementById('card-dietas-info');
+  cardDietas.style.display = conDieta.length > 0 ? 'block' : 'none';
+  document.getElementById('tot-dieta-lv-dias').textContent = diasLV;
+  document.getElementById('tot-dieta-lv-tarifa').textContent = fmtN(tarifaLV);
+  document.getElementById('tot-dieta-lv').textContent = fmt(totalDietaLV);
+  document.getElementById('tot-dieta-fs-dias').textContent = diasFS;
+  document.getElementById('tot-dieta-fs-tarifa').textContent = fmtN(tarifaFS);
+  document.getElementById('tot-dieta-fs').textContent = fmt(totalDietaFS);
+  document.getElementById('tot-dieta-total').textContent = fmt(totalDietas);
+}
+
+// ── EXPORT ────────────────────────────────────────────────────────────────
+function exportarTexto() {
+  const rr = getRegistrosPeriodo();
+  if (rr.length === 0) { showSnack('⚠️ No hay registros que exportar'); return; }
+  const p = getPeriodo();
+  const suma = k => rr.reduce((s, r) => s + (r[k] || 0), 0);
+  const nombre = rr[0]?.nombre || 'Trabajador';
+  const catNombre = rr[0]?.catNombre || '—';
+  let txt = `CONTROL DE JORNADA – GRUPO OPERACIONES 2026\n`;
+  txt += `=============================================\n`;
+  txt += `Trabajador: ${nombre}\nCategoría: ${catNombre}\n`;
+  txt += `Período: ${p.label}\n`;
+  txt += `Exportación: ${new Date().toLocaleDateString('es-ES')}\n`;
+  txt += `=============================================\n\nREGISTRO DE JORNADAS:\n`;
+  const tipoLbl = { lab: 'Laborable', fest: 'FESTIVO', nave: 'En nave', descanso: 'DESCANSO', libre: 'LIBRE-LOCALIZABLE' };
+  rr.forEach(r => {
+    const d = new Date(r.fecha + 'T12:00:00');
+    const esLibre = r.tipoDia === 'descanso' || r.tipoDia === 'libre';
+    txt += `\n${d.toLocaleDateString('es-ES')} | `;
+    txt += esLibre ? `${tipoLbl[r.tipoDia]} (no computa)` : `${r.ini}–${r.fin} | ${fmtH(r.totalH)} | ${tipoLbl[r.tipoDia]} | ${r.lugar === 'fuera' ? 'Fuera Madrid' : 'Madrid'} | Bono: ${fmt(r.bonoDia)}`;
+    txt += ` | Total: ${fmt(r.total)}`;
+  });
+  const esLibreFn = r => r.tipoDia === 'descanso' || r.tipoDia === 'libre';
+  txt += `\n\n=============================================\nRESUMEN DE DÍAS:\n`;
+  txt += `Días trabajados: ${rr.filter(r=>!esLibreFn(r)).length}\n`;
+  txt += `  · Laborables: ${rr.filter(r=>r.tipoDia==='lab').length}\n`;
+  txt += `  · Festivos: ${rr.filter(r=>r.tipoDia==='fest').length}\n`;
+  txt += `  · En nave: ${rr.filter(r=>r.tipoDia==='nave').length}\n`;
+  txt += `Días de descanso: ${rr.filter(r=>r.tipoDia==='descanso').length}\n`;
+  txt += `Días libre-localizable: ${rr.filter(r=>r.tipoDia==='libre').length}\n`;
+  txt += `\nRESUMEN ECONÓMICO:\n`;
+  const catExp = rr.find(r => r.cat)?.cat || document.getElementById('categoria').value;
+  const catDataExp = catExp ? getCatData(catExp) : null;
+  const salFijoExp = catDataExp ? catDataExp.salario : 0;
+  txt += `Salario fijo mensual: ${fmt(salFijoExp)}\n`;
+  txt += `Bonos diarios: ${fmt(suma('bonoDia'))}\n`;
+  txt += `Horas extras €: ${fmt(suma('extImp'))}\n`;
+  txt += `Bono noche: ${fmt(suma('nocImp'))}\n`;
+  txt += `TOTAL PERÍODO: ${fmt(salFijoExp + suma('bonoDia') + suma('extImp') + suma('nocImp'))}\n\n`;
+  txt += `Dietas (informativa, no suma al total): ${fmt(suma('dietaImp'))}\n`;
+  // Desglose dietas
+  const conDietaExp = rr.filter(r => r.dietaImp > 0);
+  const dLV = conDietaExp.filter(r => { const d = new Date(r.fecha+'T12:00:00'); return d.getDay()>=1 && d.getDay()<=5; });
+  const dFS = conDietaExp.filter(r => { const d = new Date(r.fecha+'T12:00:00'); return d.getDay()===0 || d.getDay()===6; });
+  const cfgExp = estado.config;
+  txt += `  · L–V: ${dLV.length} días × ${fmtN(cfgExp.dietaLV)} € = ${fmt(dLV.length * cfgExp.dietaLV)}\n`;
+  txt += `  · S–D: ${dFS.length} días × ${fmtN(cfgExp.dietaFS)} € = ${fmt(dFS.length * cfgExp.dietaFS)}\n`;
+  txt += `  · Total dietas: ${fmt(dLV.length * cfgExp.dietaLV + dFS.length * cfgExp.dietaFS)}\n`;
+  txt += `TOTAL PERÍODO: ${fmt(suma('total'))}\n=============================================\n`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(txt).then(() => showSnack('📋 Resumen copiado al portapapeles'));
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    showSnack('📋 Copiado');
+  }
+}
+
+// ── GENERAR PDF ───────────────────────────────────────────────────────────
+function generarPDF() {
+  const rr = getRegistrosPeriodo();
+  if (rr.length === 0) { showSnack('\u26a0\ufe0f No hay registros'); return; }
+  const p = getPeriodo();
+  const cat = document.getElementById('categoria').value;
+  const catData = cat ? getCatData(cat) : null;
+  const nombre = rr[0]?.nombre || estado.nombre || 'Trabajador';
+  const catNombre = rr[0]?.catNombre || catData?.nombre || '\u2014';
+  const suma = k => rr.reduce((s, r) => s + (r[k] || 0), 0);
+  const esLibreFn = r => r.tipoDia === 'descanso' || r.tipoDia === 'libre';
+  const diasTrab = rr.filter(r => !esLibreFn(r)).length;
+  const salarioFijo = catData ? catData.salario : 0;
+  const dN = ['Dom','Lun','Mar','Mi\u00e9','Jue','Vie','S\u00e1b'];
+  const tLbl = { lab:'Laborable', fest:'Festivo', nave:'En nave', descanso:'Descanso', libre:'Libre-Loc.' };
+  const tB = suma('bonoDia'), tE = suma('extImp'), tN = suma('nocImp');
+  const tP = salarioFijo + tB + tE + tN;
+  const cfg = estado.config;
+
+  // Dietas acumuladas del per\u00edodo completo
+  const cD = rr.filter(r => r.dietaImp > 0);
+  const dLV = cD.filter(r => { const d = new Date(r.fecha+'T12:00:00'); return d.getDay()>=1 && d.getDay()<=5; });
+  const dFS = cD.filter(r => { const d = new Date(r.fecha+'T12:00:00'); return d.getDay()===0 || d.getDay()===6; });
+  const dietaLVtot = dLV.length * cfg.dietaLV;
+  const dietaFStot = dFS.length * cfg.dietaFS;
+  const dietaTotal = dietaLVtot + dietaFStot;
+
+  // Colores por código de proyecto
+  const codigosUnicos = [...new Set(rr.map(r => r.proyecto?.codigo || '').filter(Boolean))];
+  const paleta = ['#1A3A5C','#E67E22','#8E44AD','#27AE60','#C0392B','#2980B9','#D35400','#16A085','#7D3C98','#2C3E50'];
+  const colorPorCodigo = {};
+  codigosUnicos.forEach((cod, i) => { colorPorCodigo[cod] = paleta[i % paleta.length]; });
+
+  // Filas tabla
+  const filas = rr.map(r => {
+    const d = new Date(r.fecha + 'T12:00:00');
+    const esL = esLibreFn(r);
+    const cls = esL ? ' class="lib"' : (r.tipoDia === 'fest' ? ' class="fst"' : '');
+    const horasT = esL ? '<td colspan="2" style="color:#aaa;font-style:italic">Sin jornada</td>' :
+      '<td><b>'+fmtH(r.totalH)+'</b></td><td>'+(r.extrasH > 0 ? '<b style="color:#E67E22">+'+fmtH(r.extrasH)+'</b>' : '0min')+'</td>';
+    const horario = esL ? '\u2014' : '<b>'+r.ini+'</b> a <b>'+r.fin+'</b>';
+    const comida = r.comida === 'si' ? '\u2714 '+r.duracionComida+'min' : '\u2716';
+    const cod = r.proyecto?.codigo || '\u2014';
+    const codColor = colorPorCodigo[cod] || '#666';
+    const lugarTxt = r.lugar === 'fuera' ? 'Fuera' : 'Madrid';
+    const proyCell = cod !== '\u2014'
+      ? '<td style="font-size:8px"><span style="display:inline-block;padding:2px 5px;border-radius:4px;background:'+codColor+';color:#fff;font-weight:700">'+cod+'</span><br><span style="color:#888;font-size:7px">'+lugarTxt+'</span></td>'
+      : '<td style="color:#666;font-size:8px">'+lugarTxt+'</td>';
+    return '<tr'+cls+'>'
+      +'<td class="l"><b>'+dN[d.getDay()]+'</b> '+d.toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'2-digit'})+'</td>'
+      +'<td>'+horario+'</td>'
+      +'<td>'+comida+'</td>'
+      +horasT
+      +'<td>'+(tLbl[r.tipoDia]||'')+'</td>'
+      +proyCell
+      +'<td class="r">'+fmtN(r.bonoDia)+'\u20ac</td>'
+      +'<td class="r">'+fmtN(r.nocImp||0)+'\u20ac</td>'
+      +'<td class="r tot">'+fmtN(r.total)+'\u20ac</td>'
+      +'</tr>';
+  }).join('');
+
+  // Leyenda de proyectos
+  const leyenda = codigosUnicos.length > 0 ? '<div style="padding:6px 20px;font-size:9px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><b style="color:#1A3A5C">Proyectos:</b>'
+    + codigosUnicos.map(cod => {
+      const proy = rr.find(r => r.proyecto?.codigo === cod);
+      const nom = proy?.proyecto?.nombre || '';
+      const lugar = proy?.lugar === 'fuera' ? ' (Fuera)' : ' (Madrid)';
+      return '<span style="display:inline-block;padding:2px 8px;border-radius:4px;background:'+colorPorCodigo[cod]+';color:#fff;font-weight:700">'+cod+'</span> <span style="color:#555">'+nom+lugar+'</span>';
+    }).join(' &nbsp;|&nbsp; ') + '</div>' : '';
+
+  const fechaGen = new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+  const html = '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jornada '+nombre+'</title>'
++'<style>'
++'*{margin:0;padding:0;box-sizing:border-box}'
++'body{font:11px Arial,sans-serif;color:#333}'
++'.np{padding:14px;background:#1A3A5C;color:#fff;text-align:center;position:sticky;top:0;z-index:9}'
++'.np button{padding:12px 22px;background:#fff;color:#1A3A5C;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin:0 4px}'
++'.hd{background:linear-gradient(135deg,#1A3A5C,#2E6DA4);color:#fff;padding:18px 20px;text-align:center}'
++'.hd h1{font-size:17px;letter-spacing:-0.3px}.hd p{font-size:10px;opacity:.8;margin-top:2px}'
++'.info-bar{display:flex;justify-content:space-between;padding:10px 20px;background:#D6E4F0;font-size:11px;font-weight:700;color:#1A3A5C}'
++'.sc{padding:12px 20px}.sc h2{font-size:12px;color:#1A3A5C;border-bottom:2px solid #1A3A5C;padding-bottom:4px;margin-bottom:8px}'
++'table{width:100%;border-collapse:collapse;margin-bottom:10px}'
++'th{background:#1A3A5C;color:#fff;padding:6px 4px;font-size:8px;text-align:center;white-space:nowrap}'
++'td{padding:5px 4px;border-bottom:1px solid #ddd;font-size:9px;text-align:center;vertical-align:middle}'
++'tr:nth-child(even){background:#f5f7fa}'
++'.lib td{color:#aaa;font-style:italic}.fst td{background:#f3e5f5}'
++'.l{text-align:left}.r{text-align:right}'
++'.tot{font-weight:700;color:#1E7E34;font-size:10px}'
++'.gr{display:flex;gap:16px;flex-wrap:wrap}.gr .c{flex:1;min-width:180px}'
++'.it{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee;font-size:10px}.it .v{font-weight:700;color:#1A3A5C}'
++'.tb{background:#1A3A5C;color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin:10px 20px;border-radius:8px}'
++'.tb .lb{font-size:13px;font-weight:700}.tb .am{font-size:22px;font-weight:800}'
++'.dieta-sec{margin:0 20px 10px;padding:12px 16px;background:#fef3e2;border:2px solid #E67E22;border-radius:10px}'
++'.dieta-sec h3{font-size:12px;color:#E67E22;margin-bottom:8px}'
++'.dieta-sec .it{border-color:#f5d6a8}.dieta-sec .it .v{color:#E67E22}'
++'.dieta-tot{background:#E67E22;color:#fff;padding:8px 16px;border-radius:6px;display:flex;justify-content:space-between;margin-top:8px;font-weight:700}'
++'.fm{display:flex;justify-content:space-around;padding:30px 20px 8px}.fm div{text-align:center;width:40%}'
++'.fm .ln{border-top:1px solid #999;padding-top:6px;font-size:9px;color:#666;margin-top:40px}'
++'.ft{text-align:center;font-size:8px;color:#999;padding:10px;border-top:1px solid #eee;margin-top:10px}'
++'@media print{.np{display:none!important}}'
++'</style></head><body>'
++'<div class="np"><div style="font-size:13px;margin-bottom:6px">\ud83d\udcc4 Resumen del per\u00edodo</div>'
++'<button onclick="window.print()">\ud83d\udda8\ufe0f Guardar como PDF</button>'
++'<button onclick="window.close()">\u2715 Cerrar</button>'
++'<div style="font-size:10px;opacity:.7;margin-top:4px">Pulsa "Guardar como PDF" \u2192 elige "Guardar en PDF"</div></div>'
++'<div class="hd"><h1>CONTROL DE JORNADA LABORAL</h1>'
++'<p>Grupo Operaciones 2026</p>'
++'<p>Per\u00edodo: '+p.label+'</p></div>'
++'<div class="info-bar"><span>\ud83d\udc64 '+nombre+'</span><span>\ud83c\udff7\ufe0f '+catNombre+'</span><span>\ud83d\udcc5 '+fechaGen+'</span></div>'
++'<div class="sc"><h2>DETALLE DIARIO DE JORNADAS</h2>'
++'<table><thead><tr>'
++'<th class="l">Fecha</th><th>Horario</th><th>Comida</th><th>Horas</th><th>Extras</th><th>Tipo</th><th>Proyecto</th><th>Bono</th><th>Noche</th><th>Total</th>'
++'</tr></thead><tbody>'+filas+'</tbody>'
++'<tfoot><tr style="background:#1A3A5C;color:#fff;font-weight:700">'
++'<td colspan="3" class="l" style="color:#fff">TOTALES</td>'
++'<td style="color:#fff"><b>'+fmtH(suma('totalH'))+'</b></td>'
++'<td style="color:#fff"><b>'+fmtH(suma('extrasH'))+'</b></td>'
++'<td colspan="2" style="color:#fff">'+codigosUnicos.length+' proy.</td>'
++'<td class="r" style="color:#fff">'+fmtN(tB)+'\u20ac</td>'
++'<td class="r" style="color:#fff">'+fmtN(tN)+'\u20ac</td>'
++'<td class="r" style="color:#fff">'+fmtN(suma('total'))+'\u20ac</td>'
++'</tr></tfoot></table>'+leyenda+'</div>'
++'<div class="sc"><div class="gr"><div class="c"><h2>RESUMEN DE D\u00cdAS</h2>'
++'<div class="it"><span>D\u00edas trabajados</span><span class="v">'+diasTrab+'</span></div>'
++'<div class="it"><span>\u00a0\u00a0\u00b7 Laborables</span><span class="v">'+rr.filter(r=>r.tipoDia==='lab').length+'</span></div>'
++'<div class="it"><span>\u00a0\u00a0\u00b7 Festivos</span><span class="v">'+rr.filter(r=>r.tipoDia==='fest').length+'</span></div>'
++'<div class="it"><span>\u00a0\u00a0\u00b7 En nave</span><span class="v">'+rr.filter(r=>r.tipoDia==='nave').length+'</span></div>'
++'<div class="it"><span>Descanso</span><span class="v">'+rr.filter(r=>r.tipoDia==='descanso').length+'</span></div>'
++'<div class="it"><span>Libre-localizable</span><span class="v">'+rr.filter(r=>r.tipoDia==='libre').length+'</span></div>'
++'<div class="it"><span>Bonos noche</span><span class="v">'+rr.filter(r=>r.bonoNocheAplica).length+'</span></div></div>'
++'<div class="c"><h2>RESUMEN ECON\u00d3MICO</h2>'
++'<div class="it"><span>Salario fijo mensual</span><span class="v">'+fmtN(salarioFijo)+'\u20ac</span></div>'
++'<div class="it"><span>\u03a3 Bonos diarios</span><span class="v">'+fmtN(tB)+'\u20ac</span></div>'
++'<div class="it"><span>\u03a3 Horas extras ('+fmtH(suma('extrasH'))+')</span><span class="v">'+fmtN(tE)+'\u20ac</span></div>'
++'<div class="it"><span>\u03a3 Bonos noche</span><span class="v">'+fmtN(tN)+'\u20ac</span></div></div></div></div>'
++'<div class="tb"><span class="lb">\ud83d\udcb0 TOTAL DEL PER\u00cdODO</span><span class="am">'+fmtN(tP)+'\u20ac</span></div>'
++'<div class="dieta-sec"><h3>\ud83c\udf7d\ufe0f DIETAS DEL PER\u00cdODO (informativo \u2014 no incluido en el total)</h3>'
++'<div class="it"><span>D\u00edas fuera de Madrid (L\u2013V)</span><span class="v">'+dLV.length+' d\u00edas</span></div>'
++'<div class="it"><span>Tarifa L\u2013V</span><span class="v">'+fmtN(cfg.dietaLV)+'\u20ac/d\u00eda</span></div>'
++'<div class="it"><span>Subtotal L\u2013V</span><span class="v">'+fmtN(dietaLVtot)+'\u20ac</span></div>'
++'<div class="it"><span>D\u00edas fuera de Madrid (S\u2013D)</span><span class="v">'+dFS.length+' d\u00edas</span></div>'
++'<div class="it"><span>Tarifa S\u2013D</span><span class="v">'+fmtN(cfg.dietaFS)+'\u20ac/d\u00eda</span></div>'
++'<div class="it"><span>Subtotal S\u2013D</span><span class="v">'+fmtN(dietaFStot)+'\u20ac</span></div>'
++'<div class="dieta-tot"><span>\ud83c\udf7d\ufe0f TOTAL DIETAS DEL PER\u00cdODO</span><span>'+fmtN(dietaTotal)+'\u20ac</span></div></div>'
++'<div class="fm"><div><div class="ln">Firma del trabajador</div></div><div><div class="ln">Firma del responsable</div></div></div>'
++'<div class="ft">Control de Jornada Laboral \u2013 Grupo Operaciones 2026</div></body></html>';
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (!win) {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Jornada_' + nombre.replace(/\s+/g,'_') + '_' + new Date().toISOString().slice(0,10) + '.html';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    showSnack('\ud83d\udcc4 Descargado \u2014 \u00e1brelo y pulsa Guardar como PDF');
+  } else {
+    showSnack('\ud83d\udcc4 Abierto \u2014 pulsa Guardar como PDF');
+  }
+}
+
+function cerrarPeriodo() {
+  const rr = getRegistrosPeriodo();
+  if (rr.length === 0) { showSnack('\u26a0\ufe0f No hay registros en el per\u00edodo'); return; }
+  if (!confirm('\u00bfCerrar el per\u00edodo actual y archivarlo?')) return;
+  showSnack('\u2705 Per\u00edodo archivado');
+  setTimeout(function() {
+    if (confirm('\ud83d\udcc4 \u00bfDescargar el resumen del per\u00edodo en PDF?')) {
+      generarPDF();
+    }
+  }, 400);
+}
+
+// ── EDITAR PER\u00cdODO ─────────────────────────────────────────────────────────
+function editarPeriodo() {
+  const rr = getRegistrosPeriodo();
+  if (rr.length === 0) { showSnack('\u26a0\ufe0f No hay registros que editar'); return; }
+
+  const dias = ['Dom','Lun','Mar','Mi\u00e9','Jue','Vie','S\u00e1b'];
+  const lista = rr.map((r, i) => {
+    const d = new Date(r.fecha + 'T12:00:00');
+    return (i+1) + '. ' + dias[d.getDay()] + ' ' + d.toLocaleDateString('es-ES') + ' | ' + (r.ini||'\u2014') + '-' + (r.fin||'\u2014') + ' | ' + fmtN(r.total) + '\u20ac';
+  }).join('\n');
+
+  const resp = prompt('Introduce el N\u00DAMERO del registro a editar:\n\n' + lista);
+  if (!resp) return;
+
+  const idx = parseInt(resp) - 1;
+  if (isNaN(idx) || idx < 0 || idx >= rr.length) {
+    showSnack('\u26a0\ufe0f N\u00famero no v\u00e1lido');
+    return;
+  }
+
+  editarRegistro(rr[idx].id);
+}
+
+// ── PROYECTOS (REGISTRO SELLADO NO EDITABLE) ───────────────────────────────
+function setVistaProyecto(v) {
+  estado.vistaProyecto = v;
+  document.getElementById('btn-vista-sem').className = 'toggle-btn' + (v === 'semanal' ? ' active-lab' : '');
+  document.getElementById('btn-vista-mes').className = 'toggle-btn' + (v === 'mensual' ? ' active-lab' : '');
+  actualizarProyectos();
+}
+
+function getSemana(fecha) {
+  // ISO week: lunes a domingo
+  const d = new Date(fecha + 'T12:00:00');
+  const dia = (d.getDay() + 6) % 7; // lunes=0
+  const lunes = new Date(d); lunes.setDate(d.getDate() - dia);
+  const domingo = new Date(lunes); domingo.setDate(lunes.getDate() + 6);
+  const opts = { day: '2-digit', month: 'short' };
+  return {
+    key: lunes.toISOString().slice(0,10),
+    label: `Semana del ${lunes.toLocaleDateString('es-ES', opts)} al ${domingo.toLocaleDateString('es-ES', opts)}`
+  };
+}
+
+function getMes(fecha) {
+  const d = new Date(fecha + 'T12:00:00');
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  return {
+    key: `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2,'0')}`,
+    label: `${meses[d.getMonth()]} ${d.getFullYear()}`
+  };
+}
+
+function actualizarProyectos() {
+  const cont = document.getElementById('lista-proyectos');
+  if (!cont) return;
+  if (estado.registros.length === 0) {
+    cont.innerHTML = '<div class="empty"><div class="empty-icon">🗂️</div>Aún no hay registros sellados.<br>Cada jornada guardada queda archivada aquí automáticamente.</div>';
+    return;
+  }
+
+  // Agrupar por semana o mes
+  const grupos = {};
+  estado.registros.forEach(r => {
+    const g = estado.vistaProyecto === 'semanal' ? getSemana(r.fecha) : getMes(r.fecha);
+    if (!grupos[g.key]) grupos[g.key] = { label: g.label, registros: [] };
+    grupos[g.key].registros.push(r);
+  });
+
+  const claves = Object.keys(grupos).sort().reverse();
+  const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+  cont.innerHTML = claves.map(k => {
+    const g = grupos[k];
+    const suma = campo => g.registros.reduce((s, r) => s + (r[campo] || 0), 0);
+    // Proyectos únicos en el grupo
+    const proyectos = [...new Set(g.registros.map(r => r.proyecto?.codigo).filter(Boolean))];
+
+    const filas = g.registros.map(r => {
+      const d = new Date(r.fecha + 'T12:00:00');
+      const dName = dias[d.getDay()];
+      const dFmt = d.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+      const esLibre = r.tipoDia === 'descanso' || r.tipoDia === 'libre';
+      const horario = esLibre ? '—' : `${r.ini}–${r.fin}`;
+      const horas = esLibre ? '—' : `${fmtH(r.totalH)}`;
+      return `
+        <tr>
+          <td style="text-align:left; font-weight:700; color:var(--azul); font-size:11px">${dName} ${dFmt}</td>
+          <td style="font-size:11px">${horario}</td>
+          <td style="font-size:11px">${horas}</td>
+          <td style="font-size:11px">${r.lugar === 'fuera' ? '🚗' : '🏙️'}</td>
+          <td style="font-weight:700; color:var(--verde); font-size:11px">${fmt(r.total)}</td>
+          <td style="padding:4px 2px">
+            <button onclick="borrarDesdeProyecto(${r.id})" style="padding:4px 8px; border:1px solid #e0b4b4; background:#fde8e8; color:var(--rojo); border-radius:6px; font-size:11px; font-weight:600; cursor:pointer">🗑️</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    // Datos del proyecto (del primer registro con proyecto)
+    const proyData = g.registros.find(r => r.proyecto?.codigo)?.proyecto
+                  || g.registros.find(r => r.proyecto?.nombre)?.proyecto
+                  || g.registros[0]?.proyecto || {};
+
+    return `
+    <div class="card" style="padding:0; overflow:hidden">
+      <div style="background:var(--azul); color:white; padding:12px 16px; display:flex; justify-content:space-between; align-items:center">
+        <div style="font-size:14px; font-weight:800">${g.label}</div>
+        <div style="font-size:16px; font-weight:800; color:#FFD54F">🔒</div>
+      </div>
+
+      ${(proyData.codigo || proyData.nombre || proyData.responsable || proyData.ubicacion) ? `
+      <div style="padding:12px 16px; background:var(--gris-clar); border-bottom:1px solid var(--borde); font-size:12px; line-height:1.7">
+        ${proyData.codigo ? `<div><strong style="color:var(--azul)">🔢 Código:</strong> ${proyData.codigo}</div>` : ''}
+        ${proyData.nombre ? `<div><strong style="color:var(--azul)">📛 Proyecto:</strong> ${proyData.nombre}</div>` : ''}
+        ${proyData.responsable ? `<div><strong style="color:var(--azul)">👔 Responsable:</strong> ${proyData.responsable}</div>` : ''}
+        ${proyData.ubicacion ? `<div><strong style="color:var(--azul)">🗺️ Ubicación:</strong> ${proyData.ubicacion}</div>` : ''}
+        ${proyectos.length > 1 ? `<div style="margin-top:4px; color:var(--naranja); font-weight:600">⚠️ ${proyectos.length} proyectos distintos en este período</div>` : ''}
+      </div>` : ''}
+
+      <div style="padding:6px 0">
+        <table class="bono-table" style="margin-top:0">
+          <thead>
+            <tr><th style="text-align:left; padding-left:16px">Fecha</th><th>Horario</th><th>Horas</th><th>Lugar</th><th>Total</th><th></th></tr>
+          </thead>
+          <tbody>${filas}</tbody>
+        </table>
+      </div>
+
+      <div style="padding:12px 16px; background:var(--azul-clar); border-top:2px solid var(--azul-med); display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px">
+        <div><span style="color:var(--texto-sec)">Días:</span> <strong>${g.registros.length}</strong></div>
+        <div><span style="color:var(--texto-sec)">Horas:</span> <strong>${fmtH(suma('totalH'))}</strong></div>
+        <div><span style="color:var(--texto-sec)">Extras:</span> <strong>${fmtH(suma('extrasH'))}</strong></div>
+        <div><span style="color:var(--texto-sec)">Bonos:</span> <strong>${fmt(suma('bonoDia'))}</strong></div>
+        <div style="grid-column:1/3; padding-top:6px; border-top:1px solid var(--azul-med); font-size:14px">
+          <span style="color:var(--azul); font-weight:700">💰 TOTAL ${estado.vistaProyecto === 'semanal' ? 'SEMANA' : 'MES'}:</span>
+          <strong style="color:var(--verde); font-size:16px; float:right">${fmt(suma('total'))}</strong>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────────────
+function guardarConfig() {
+  estado.nombre    = document.getElementById('nombreTrabajador')?.value || '';
+  estado.categoria = document.getElementById('categoria')?.value || '';
+  estado.proyecto = {
+    codigo:      document.getElementById('codProyecto')?.value || '',
+    nombre:      document.getElementById('nombreProyecto')?.value || '',
+    responsable: document.getElementById('respProyecto')?.value || '',
+    ubicacion:   document.getElementById('ubicProyecto')?.value || '',
+  };
+  estado.config.jornada   = parseFloat(document.getElementById('cfg-jornada')?.value || 8);
+  estado.config.pausa     = parseInt(document.getElementById('cfg-pausa')?.value || 30);
+  estado.config.nocIni    = document.getElementById('cfg-noc-ini')?.value || '23:00';
+  estado.config.nocMinH   = parseFloat(document.getElementById('cfg-noc-min-h')?.value || 4);
+  estado.config.bonoNoche = parseFloat(document.getElementById('cfg-bono-noche')?.value || 10);
+  estado.config.dietaLV   = parseFloat(document.getElementById('cfg-dieta-lv')?.value || 30);
+  estado.config.dietaFS   = parseFloat(document.getElementById('cfg-dieta-fs')?.value || 34);
+  guardarStorage();
+}
+
+function generarTablasCategoria() {
+  const cont = document.getElementById('tablas-categoria');
+  if (!cont) return;
+  cont.innerHTML = Object.entries(CATS).map(([key, cat]) => `
+    <div style="margin-bottom:14px; border:1px solid var(--borde); border-radius:10px; overflow:hidden">
+      <div class="cat-header">
+        <span>${cat.nombre}</span>
+        <span class="cat-sub">Salario: ${fmt(cat.salario)}/mes</span>
+      </div>
+      <div style="padding:12px 14px">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px">
+          <div>
+            <div class="config-label" style="font-size:12px">Salario base (€/mes)</div>
+            <input class="form-input" id="cfg-sal-${key}" type="number" value="${cat.salario}" step="10"
+              style="padding:8px 10px; font-size:14px; font-weight:700; color:var(--azul-med)" oninput="guardarConfig(); actualizarResumen()">
+          </div>
+          <div>
+            <div class="config-label" style="font-size:12px">H. extra (€/hora)</div>
+            <input class="form-input" id="cfg-hex-${key}" type="number" value="${cat.hextra}" step="0.50"
+              style="padding:8px 10px; font-size:14px; font-weight:700; color:var(--naranja)" oninput="guardarConfig(); actualizarResumen()">
+          </div>
+        </div>
+        <div style="font-size:12px; font-weight:700; color:var(--azul); margin-bottom:8px">Bono diario (€):</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+          <div>
+            <div class="config-label" style="font-size:11px; color:var(--azul-med)">Lab. Madrid</div>
+            <input class="form-input" id="cfg-bd-lab-madrid-${key}" type="number" value="${cat.bonoDiario.lab_madrid}" step="0.5"
+              style="padding:7px 10px; font-size:13px; font-weight:700; color:var(--azul-med)" oninput="actualizarResumen()">
+          </div>
+          <div>
+            <div class="config-label" style="font-size:11px; color:#6A1B9A">Fest. Madrid</div>
+            <input class="form-input" id="cfg-bd-fest-madrid-${key}" type="number" value="${cat.bonoDiario.fest_madrid}" step="0.5"
+              style="padding:7px 10px; font-size:13px; font-weight:700; color:#6A1B9A" oninput="actualizarResumen()">
+          </div>
+          <div>
+            <div class="config-label" style="font-size:11px; color:var(--naranja)">Lab. Fuera Madrid</div>
+            <input class="form-input" id="cfg-bd-lab-fuera-${key}" type="number" value="${cat.bonoDiario.lab_fuera}" step="0.5"
+              style="padding:7px 10px; font-size:13px; font-weight:700; color:var(--naranja)" oninput="actualizarResumen()">
+          </div>
+          <div>
+            <div class="config-label" style="font-size:11px; color:var(--rojo)">Fest. Fuera Madrid</div>
+            <input class="form-input" id="cfg-bd-fest-fuera-${key}" type="number" value="${cat.bonoDiario.fest_fuera}" step="0.5"
+              style="padding:7px 10px; font-size:13px; font-weight:700; color:var(--rojo)" oninput="actualizarResumen()">
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── STORAGE (localStorage: persiste al cerrar y reabrir la app) ────────────
+const STORE_KEY = 'jornada_go26';
+
+function guardarStorage() {
+  const datos = JSON.stringify({
+    registros: estado.registros, config: estado.config,
+    nombre: estado.nombre, categoria: estado.categoria,
+    nombreBloqueado: estado.nombreBloqueado,
+    proyecto: estado.proyecto, duracionComida: estado.duracionComida,
+    lugar: estado.lugar, comida: estado.comida, tipoDia: estado.tipoDia,
+    vistaProyecto: estado.vistaProyecto,
+  });
+  try {
+    localStorage.setItem(STORE_KEY, datos);
+  } catch(e) {
+    // Si localStorage no está disponible, usar sessionStorage como respaldo
+    try { sessionStorage.setItem(STORE_KEY, datos); } catch(e2) {}
+  }
+}
+
+function cargarStorage() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORE_KEY); } catch(e) {}
+  if (!raw) { try { raw = sessionStorage.getItem(STORE_KEY); } catch(e) {} }
+  try {
+    const d = JSON.parse(raw || 'null');
+    if (d) {
+      if (d.registros) estado.registros = d.registros;
+      if (d.config) estado.config = { ...estado.config, ...d.config };
+      if (d.nombre) estado.nombre = d.nombre;
+      if (d.nombreBloqueado) estado.nombreBloqueado = d.nombreBloqueado;
+      if (d.categoria) estado.categoria = d.categoria;
+      if (d.proyecto) estado.proyecto = { ...estado.proyecto, ...d.proyecto };
+      if (d.duracionComida) estado.duracionComida = d.duracionComida;
+      if (d.lugar) estado.lugar = d.lugar;
+      if (d.comida) estado.comida = d.comida;
+      if (d.tipoDia) estado.tipoDia = d.tipoDia;
+      if (d.vistaProyecto) estado.vistaProyecto = d.vistaProyecto;
+    }
+  } catch(e) {}
+}
+
+function borrarTodo() {
+  estado.registros = [];
+  guardarStorage(); actualizarHistorial(); actualizarTotales(); actualizarProyectos();
+  showSnack('🗑️ Todos los datos eliminados');
+}
+
+// ── NAVEGACIÓN ────────────────────────────────────────────────────────────
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + tab).classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'historial') actualizarHistorial();
+  if (tab === 'resumen') actualizarTotales();
+  if (tab === 'proyectos') actualizarProyectos();
+}
+
+function showSnack(msg) {
+  const s = document.getElementById('snackbar');
+  s.textContent = msg; s.classList.add('show');
+  setTimeout(() => s.classList.remove('show'), 2800);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  cargarStorage();
+  const hoy = new Date();
+  const pad = n => n.toString().padStart(2,'0');
+  document.getElementById('fecha').value = `${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
+  document.getElementById('periodoActual').textContent = getPeriodo().label;
+
+  // Cargar config
+  if (estado.config.jornada)  document.getElementById('cfg-jornada').value = estado.config.jornada;
+  if (estado.config.pausa)    document.getElementById('cfg-pausa').value = estado.config.pausa;
+  if (estado.config.nocIni)   document.getElementById('cfg-noc-ini').value = estado.config.nocIni;
+  if (estado.config.nocMinH)  document.getElementById('cfg-noc-min-h').value = estado.config.nocMinH;
+  if (estado.config.bonoNoche !== undefined) document.getElementById('cfg-bono-noche').value = estado.config.bonoNoche;
+  if (estado.config.dietaLV)  document.getElementById('cfg-dieta-lv').value = estado.config.dietaLV;
+  if (estado.config.dietaFS)  document.getElementById('cfg-dieta-fs').value = estado.config.dietaFS;
+  if (estado.nombre)   document.getElementById('nombreTrabajador').value = estado.nombre;
+  if (estado.categoria) document.getElementById('categoria').value = estado.categoria;
+
+  // Aplicar bloqueo de nombre si ya fue confirmado
+  aplicarBloqueoNombre();
+
+  // Cargar datos de proyecto
+  if (estado.proyecto) {
+    if (estado.proyecto.codigo)      document.getElementById('codProyecto').value = estado.proyecto.codigo;
+    if (estado.proyecto.nombre)      document.getElementById('nombreProyecto').value = estado.proyecto.nombre;
+    if (estado.proyecto.responsable) document.getElementById('respProyecto').value = estado.proyecto.responsable;
+    if (estado.proyecto.ubicacion)   document.getElementById('ubicProyecto').value = estado.proyecto.ubicacion;
+  }
+
+  // Duración de comida guardada
+  setDuracionComida(estado.duracionComida || 30);
+
+  // Restaurar estado visual de los botones según lo guardado
+  setLugar(estado.lugar || 'madrid');
+  setComida(estado.comida || 'si');
+  setVistaProyecto(estado.vistaProyecto || 'semanal');
+
+  // Detectar si hoy es fin de semana (solo si no hay tipoDia guardado para hoy)
+  detectarTipoDia();
+  generarTablasCategoria();
+  actualizarResumen();
+  actualizarHistorial();
+  actualizarTotales();
+  actualizarProyectos();
+  document.getElementById('aviso-comida').style.display = 'flex';
+  document.getElementById('duracion-comida').style.display = estado.comida === 'si' ? 'flex' : 'none';
+});
+
+// ══════════════════════════════════════════════════════════════
+// SERVICE WORKER + INSTALACIÓN PWA
+// ══════════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[PWA] Service Worker registrado:', reg.scope))
+      .catch(err => console.log('[PWA] Error SW:', err));
+  });
+}
+
+// Capturar evento de instalación
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  mostrarBannerInstalar();
+});
+
+function mostrarBannerInstalar() {
+  // Crear banner de instalación
+  if (document.getElementById('install-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'install-banner';
+  banner.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:linear-gradient(135deg,#1A3A5C,#2E6DA4);color:white;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;z-index:9999;box-shadow:0 -4px 16px rgba(0,0,0,0.3)';
+  banner.innerHTML = `
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:700">📲 Instalar App</div>
+      <div style="font-size:12px;opacity:0.8">Añadir a pantalla de inicio para uso offline</div>
+    </div>
+    <button onclick="instalarApp()" style="padding:10px 18px;background:white;color:#1A3A5C;border:none;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;margin-left:12px">Instalar</button>
+    <button onclick="this.parentElement.remove()" style="background:none;border:none;color:white;font-size:20px;cursor:pointer;margin-left:8px;padding:4px">✕</button>
+  `;
+  document.body.appendChild(banner);
+}
+
+function instalarApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(result => {
+    if (result.outcome === 'accepted') {
+      showSnack('✅ ¡App instalada correctamente!');
+    }
+    deferredPrompt = null;
+    const banner = document.getElementById('install-banner');
+    if (banner) banner.remove();
+  });
+}
+
+// Detectar si ya está instalada
+window.addEventListener('appinstalled', () => {
+  console.log('[PWA] App instalada');
+  const banner = document.getElementById('install-banner');
+  if (banner) banner.remove();
+});
+</script>
+</body>
+</html>
